@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Semua Notifikasi — SIM Inventaris</title>
+    <link rel="stylesheet" href="../assets/css/main.css" />
+    <style>
+        /* ── Page Styles ── */
+        .page-header {
+            margin-bottom: 24px;
+        }
+
+        .page-header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #1a1f36;
+        }
+
+        .page-header p {
+            font-size: .875rem;
+            color: rgba(0, 0, 0, 0.45);
+            margin-top: 3px;
+        }
+
+        /* ── Filter bar ── */
+        .notif-filterbar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .notif-filter-btn {
+            padding: 6px 16px;
+            border-radius: 20px;
+            border: 1.5px solid #e2e8f0;
+            background: white;
+            font-size: .8rem;
+            font-weight: 500;
+            cursor: pointer;
+            color: #555;
+            transition: all .15s;
+        }
+
+        .notif-filter-btn:hover {
+            border-color: #016F35;
+            color: #016F35;
+        }
+
+        .notif-filter-btn.active {
+            background: #016F35;
+            border-color: #016F35;
+            color: white;
+        }
+
+        .notif-filter-spacer {
+            flex: 1;
+        }
+
+        .notif-search {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 7px 12px;
+            background: white;
+            min-width: 220px;
+        }
+
+        .notif-search input {
+            border: none;
+            outline: none;
+            font-size: .8rem;
+            color: #374151;
+            width: 100%;
+            font-family: inherit;
+        }
+
+        .notif-search svg {
+            flex-shrink: 0;
+            color: #9ca3af;
+        }
+
+        /* ── Main card ── */
+        .notif-all-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .notif-all-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid #f1f1f1;
+        }
+
+        .notif-all-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #111;
+        }
+
+        .notif-all-count {
+            font-size: .8rem;
+            color: #9ca3af;
+        }
+
+        .notif-mark-btn {
+            padding: 6px 14px;
+            border-radius: 8px;
+            border: 1.5px solid #016F35;
+            background: white;
+            color: #016F35;
+            font-size: .78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .15s;
+        }
+
+        .notif-mark-btn:hover {
+            background: #016F35;
+            color: white;
+        }
+
+        /* ── Notification row ── */
+        .notif-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            padding: 16px 20px;
+            border-bottom: 1px solid #f8fafc;
+            cursor: pointer;
+            transition: background .15s;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .notif-row:last-child {
+            border-bottom: none;
+        }
+
+        .notif-row:hover {
+            background: #f9fafb;
+        }
+
+        .notif-row.unread {
+            background: #016f3514;
+        }
+
+        .notif-row.unread:hover {
+            background: #016f351a;
+        }
+
+        .notif-row-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .notif-row-msg {
+            font-size: .9rem;
+            font-weight: 500;
+            color: #4b5563;
+            line-height: 1.5;
+            margin-bottom: 6px;
+        }
+
+        .notif-row.unread .notif-row-msg {
+            color: #1f2937;
+            font-weight: 600;
+        }
+
+        .notif-row-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .notif-row-time {
+            font-size: .75rem;
+            color: #b0b7c3;
+        }
+
+        .notif-row-tag {
+            font-size: .68rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+
+        .notif-row-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .notif-dot-unread {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #016F35;
+        }
+
+        .notif-goto-btn {
+            font-size: .75rem;
+            font-weight: 500;
+            color: #016F35;
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1.5px solid #016F35;
+            background: white;
+            cursor: pointer;
+            transition: all .15s;
+            white-space: nowrap;
+        }
+
+        .notif-goto-btn:hover {
+            background: #016F35;
+            color: white;
+        }
+
+        /* ── Empty state ── */
+        .notif-empty {
+            padding: 60px 20px;
+            text-align: center;
+            color: #9ca3af;
+        }
+
+        .notif-empty svg {
+            margin-bottom: 12px;
+            opacity: .4;
+        }
+
+        .notif-empty h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .notif-empty p {
+            font-size: .8rem;
+        }
+
+        /* ── Topbar extras ── */
+        .topbar-search {
+            display: flex;
+            align-items: center;
+            border: 1.6px solid #C8C8C8;
+            border-radius: 50px;
+            padding: 9px 16px;
+            gap: 8px;
+            min-width: 240px;
+            background: white;
+        }
+
+        .topbar-search input {
+            border: none;
+            outline: none;
+            font-family: inherit;
+            font-size: .875rem;
+            color: #949494;
+            width: 100%;
+        }
+
+        .topbar-time {
+            font-size: .875rem;
+            color: #1a1f36;
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-user">
+                <div class="user-avatar" id="nav-user-avatar">A</div>
+                <div class="user-info">
+                    <div class="name" id="nav-user-name">Admin</div>
+                    <div class="role-badge">Online</div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-link"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg"
+                            width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7" />
+                            <rect x="14" y="3" width="7" height="7" />
+                            <rect x="3" y="14" width="7" height="7" />
+                            <rect x="14" y="14" width="7" height="7" />
+                        </svg></span> Dashboard</a>
+                <a href="master-barang.html" class="nav-link"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" />
+                            <line x1="3" y1="9" x2="21" y2="9" />
+                            <line x1="9" y1="21" x2="9" y2="9" />
+                        </svg></span> Data Barang</a>
+                <a href="history.html" class="nav-link"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg"
+                            width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10" />
+                            <polyline points="12 6 12 12 8 14" />
+                            <path d="M3.05 12A9 9 0 0 1 12 3v-1" />
+                            <path d="M3 8l1 4 3-2" />
+                        </svg></span> Riwayat Peminjaman</a>
+                <a href="laporan.html" class="nav-link"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg"
+                            width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" />
+                            <line x1="3" y1="9" x2="21" y2="9" />
+                            <line x1="3" y1="15" x2="21" y2="15" />
+                            <line x1="9" y1="3" x2="9" y2="21" />
+                            <line x1="15" y1="3" x2="15" y2="21" />
+                        </svg></span> Laporan</a>
+                <a href="notifications.html" class="nav-link active"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                        </svg></span> Notifikasi</a>
+                <a href="../profile.html" class="nav-link"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                        </svg></span> Profile</a>
+                <a href="#" class="nav-link" onclick="handleLogoutLink(event)"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                            <polyline points="16 17 21 12 16 7" />
+                            <line x1="21" y1="12" x2="9" y2="12" />
+                        </svg></span> Sign Out</a>
+            </nav>
+        </aside>
+
+        <script>
+            function handleLogoutLink(e) {
+                e.preventDefault();
+                Auth.logout();
+            }
+        </script>
+
+
+        <!-- MAIN -->
+        <div class="main-content">
+            <header class="topbar">
+                <div class="search-wrapper">
+                    <div class="topbar-search">
+                        <input type="text" placeholder="Cari Barang" id="search-input" autocomplete="off" />
+                        <span class="search-icon"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8" />
+                                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                            </svg></span>
+                    </div>
+                    <div class="search-dropdown" id="search-dropdown"></div>
+                </div>
+                <div class="topbar-right" style="display:flex;align-items:center;gap:16px;">
+                    <span class="topbar-time" id="topbar-time"></span>
+                    <div id="topbar-notif-slot"></div>
+                </div>
+            </header>
+
+            <main class="page-content">
+                <!-- Page Header -->
+                <div class="page-header">
+                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+                        <div>
+                            <h1>Semua Notifikasi</h1>
+                            <p>Riwayat lengkap notifikasi sistem administrasi.</p>
+                        </div>
+                        <button class="notif-mark-btn" onclick="markAllAndRefresh()">
+                            ✔ Tandai Semua Dibaca
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filter Bar -->
+                <div class="notif-filterbar">
+                    <button class="notif-filter-btn active" data-filter="all"
+                        onclick="setFilter(this, 'all')">Semua</button>
+                    <button class="notif-filter-btn" data-filter="unread" onclick="setFilter(this, 'unread')">Belum
+                        Dibaca</button>
+                    <button class="notif-filter-btn" data-filter="request" onclick="setFilter(this, 'request')">📋
+                        Pengajuan</button>
+                    <button class="notif-filter-btn" data-filter="return" onclick="setFilter(this, 'return')">📦
+                        Pengembalian</button>
+                    <button class="notif-filter-btn" data-filter="warning" onclick="setFilter(this, 'warning')">⏰ Jatuh
+                        Tempo</button>
+                    <button class="notif-filter-btn" data-filter="rejected" onclick="setFilter(this, 'rejected')">❌
+                        Ditolak</button>
+                    <div class="notif-filter-spacer"></div>
+                    <div class="notif-search">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8" />
+                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                        </svg>
+                        <input type="text" id="notif-search-input" placeholder="Cari notifikasi..."
+                            oninput="renderList()" />
+                    </div>
+                </div>
+
+                <!-- Notification List Card -->
+                <div class="notif-all-card">
+                    <div class="notif-all-header">
+                        <span class="notif-all-title">Daftar Notifikasi</span>
+                        <span class="notif-all-count" id="notif-count-text">0 notifikasi</span>
+                    </div>
+                    <div id="notif-all-list"></div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <script src="../assets/js/db.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/utils.js"></script>
+    <script src="../assets/js/notifications.js"></script>
+    <script src="../assets/js/topbar.js"></script>
+    <script>
+        Auth.guard(['admin']);
+        initSidebar();
+        setActiveNav();
+        Notifications.init();
+
+        /* ── Live clock ── */
+        function updateTime() {
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            const d = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`;
+            const t = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+            const el = document.getElementById('topbar-time');
+            if (el) el.textContent = `Time: ${d} - ${t}`;
+        }
+        updateTime(); setInterval(updateTime, 1000);
+
+        /* ── Type config ── */
+        const TYPE_MAP = {
+            request: { color: '#016F35', bg: '#016f351a', label: 'Pengajuan', url: 'master-barang.html' },
+            return: { color: '#2563eb', bg: '#2563eb1a', label: 'Pengembalian', url: 'master-barang.html' },
+            warning: { color: '#d97706', bg: '#d977061a', label: 'Jatuh Tempo', url: 'dashboard.html' },
+            rejected: { color: '#dc2626', bg: '#dc26261a', label: 'Ditolak', url: 'history.html' },
+            barang: { color: '#7c3aed', bg: '#7c3aed1a', label: 'Data Barang', url: 'master-barang.html' },
+        };
+
+        let activeFilter = 'all';
+
+        function setFilter(btn, filter) {
+            activeFilter = filter;
+            document.querySelectorAll('.notif-filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderList();
+        }
+
+        function renderList() {
+            const allNotifs = Notifications.generate();
+            const readIds = Notifications.getReadIds();
+            const searchQ = (document.getElementById('notif-search-input')?.value || '').toLowerCase().trim();
+
+            let filtered = allNotifs;
+
+            // Filter by type/unread
+            if (activeFilter === 'unread') {
+                filtered = filtered.filter(n => !readIds.includes(n.id));
+            } else if (activeFilter !== 'all') {
+                filtered = filtered.filter(n => n.type === activeFilter);
+            }
+
+            // Filter by search
+            if (searchQ) {
+                filtered = filtered.filter(n => n.message.toLowerCase().includes(searchQ));
+            }
+
+            // Update count
+            const countEl = document.getElementById('notif-count-text');
+            if (countEl) {
+                const unread = allNotifs.filter(n => !readIds.includes(n.id)).length;
+                countEl.textContent = `${filtered.length} notifikasi${unread > 0 ? ` · ${unread} belum dibaca` : ''}`;
+            }
+
+            const list = document.getElementById('notif-all-list');
+            if (!list) return;
+
+            if (filtered.length === 0) {
+                list.innerHTML = `
+                    <div class="notif-empty">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+                        <h3>Tidak ada notifikasi</h3>
+                        <p>Tidak ada notifikasi yang sesuai dengan filter ini.</p>
+                    </div>`;
+                return;
+            }
+
+            list.innerHTML = filtered.map(n => {
+                const isRead = readIds.includes(n.id);
+                const tm = TYPE_MAP[n.type] || TYPE_MAP.request;
+                const timeStr = Notifications.formatNotifTime(n.time);
+
+                // Format absolute date
+                const dObj = new Date(n.time);
+                const pad = v => String(v).padStart(2, '0');
+                const absDate = `${pad(dObj.getDate())}/${pad(dObj.getMonth() + 1)}/${dObj.getFullYear()} ${pad(dObj.getHours())}:${pad(dObj.getMinutes())}`;
+
+                return `
+                <div class="notif-row ${isRead ? 'read' : 'unread'}" onclick="handleRowClick('${n.id}', '${tm.url}')" title="Klik untuk menuju halaman terkait">
+                    <div class="notif-row-body">
+                        <div class="notif-row-msg">${n.message}</div>
+                        <div class="notif-row-meta">
+                            <span class="notif-row-time" title="${absDate}">${timeStr}</span>
+                            <span class="notif-row-tag" style="background:${tm.bg};color:${tm.color}">${tm.label}</span>
+                        </div>
+                    </div>
+                    <div class="notif-row-right">
+                        ${!isRead ? '<div class="notif-dot-unread" title="Belum dibaca"></div>' : ''}
+                        <button class="notif-goto-btn" onclick="event.stopPropagation();handleRowClick('${n.id}','${tm.url}')">Buka →</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function handleRowClick(id, url) {
+            Notifications.markRead(id);
+            window.location.href = url;
+        }
+
+        function markAllAndRefresh() {
+            Notifications.markAll();
+            renderList();
+        }
+
+        // Initial render
+        renderList();
+    </script>
+</body>
+
+</html>

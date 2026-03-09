@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Data Barang — SIM Inventaris</title>
+    <link rel="stylesheet" href="../assets/css/main.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
+    <style>
+        .page-header {
+            margin-bottom: 12px;
+        }
+
+        .page-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1a1f36;
+        }
+
+        .topbar-search {
+            display: flex;
+            align-items: center;
+            border: 1.6px solid #C8C8C8;
+            border-radius: 50px;
+            padding: 9px 16px;
+            gap: 8px;
+            min-width: 260px;
+            background: white;
+        }
+
+        .topbar-search input {
+            border: none;
+            outline: none;
+            font-family: inherit;
+            font-size: .875rem;
+            color: #949494;
+            width: 100%;
+        }
+
+        .topbar-search .search-icon {
+            color: #555;
+            font-size: 16px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .btn-add-data {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #016F35;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 16px;
+            font-size: .875rem;
+            font-weight: 500;
+            cursor: pointer;
+            box-shadow: 0 2px 2px rgba(0, 0, 0, 0.2);
+            transition: all .2s ease;
+        }
+
+        .btn-add-data:hover {
+            background: #015a2b;
+        }
+
+        /* Table styling matching design */
+        .data-table-card {
+            background: white;
+            border-radius: var(--radius-md);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            overflow-x: auto;
+            margin-bottom: 32px;
+        }
+
+        .data-table-card table {
+            width: 100%;
+            min-width: 900px;
+            border-collapse: collapse;
+            font-size: .75rem;
+        }
+
+        .data-table-card thead tr {
+            background: white;
+            box-shadow: 0 1px 1px rgba(0, 0, 0, 0.15);
+        }
+
+        .data-table-card thead th {
+            padding: 8px 10px;
+            text-align: left;
+            font-size: .75rem;
+            font-weight: 500;
+            color: #747474;
+            text-transform: capitalize;
+            letter-spacing: 0;
+            border-bottom: none;
+            background: white;
+            white-space: nowrap;
+        }
+
+        .data-table-card tbody td {
+            padding: 8px 10px;
+            vertical-align: middle;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: .75rem;
+            color: #000;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .data-table-card tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table-card tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        /* Colored category/status badges */
+        .cat-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 10px;
+            border-radius: 100px;
+            font-size: .75rem;
+            font-weight: 500;
+        }
+
+        .cat-laptop {
+            background: rgba(81, 104, 255, 0.2);
+            color: #2600FF;
+        }
+
+        .cat-monitor {
+            background: rgba(1, 111, 53, 0.2);
+            color: #016F35;
+        }
+
+        /* From Uiverse.io by vinodjangid07  */
+        .file-upload-form {
+            width: 100%;
+            height: fit-content;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .file-upload-label input {
+            display: none;
+        }
+
+        .file-upload-label svg {
+            height: 40px;
+            fill: #016F35;
+            margin-bottom: 12px;
+            transition: transform 0.3s ease;
+        }
+
+        .file-upload-label {
+            cursor: pointer;
+            background-color: #f8fafc;
+            padding: 24px 20px;
+            border-radius: 12px;
+            border: 2px dashed #cbd5e1;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .file-upload-label:hover {
+            border-color: #016F35;
+            background-color: #f0fdf4;
+        }
+
+        .file-upload-label:hover svg {
+            transform: translateY(-5px);
+        }
+
+        .file-upload-label.dragover {
+            border-color: #016F35;
+            background-color: #dcfce7;
+            transform: scale(1.02);
+        }
+
+        .file-upload-design {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .file-upload-design p {
+            margin: 0;
+            font-size: 0.875rem;
+            color: #64748b;
+        }
+
+        .browse-button {
+            background-color: #016F35;
+            padding: 6px 16px;
+            border-radius: 6px;
+            color: white;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            margin-top: 8px;
+        }
+
+        .browse-button:hover {
+            background-color: #015a2b;
+        }
+
+        .cat-kabel {
+            background: rgba(255, 234, 0, 0.2);
+            color: #FFB200;
+        }
+
+        .cat-mouse {
+            background: rgba(255, 0, 0, 0.2);
+            color: #FF0000;
+        }
+
+        .cat-default {
+            background: rgba(100, 116, 139, 0.12);
+            color: #64748b;
+        }
+
+        .stat-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 10px;
+            border-radius: 100px;
+            font-size: .75rem;
+            font-weight: 500;
+        }
+
+        .stat-tersedia {
+            background: rgba(1, 111, 53, 0.2);
+            color: #016F35;
+        }
+
+        .stat-dipinjam {
+            background: rgba(255, 178, 0, 0.2);
+            color: #FFB200;
+        }
+
+        .stat-rusak {
+            background: rgba(255, 0, 0, 0.2);
+            color: #FF0000;
+        }
+
+        .stat-default {
+            background: rgba(100, 116, 139, 0.12);
+            color: #64748b;
+        }
+
+        .btn-aksi-edit {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: .875rem;
+            padding: 4px;
+            color: #757575;
+            transition: color .2s;
+        }
+
+        .btn-aksi-edit:hover {
+            color: #016F35;
+        }
+
+        .btn-aksi-del {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: .875rem;
+            padding: 4px;
+            color: #FF0000;
+            transition: opacity .2s;
+        }
+
+        .btn-aksi-del:hover {
+            opacity: 0.7;
+        }
+
+        .btn-approve {
+            background: #016F35;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 3px 10px;
+            font-size: .625rem;
+            font-weight: 500;
+            cursor: pointer;
+            margin-right: 4px;
+        }
+
+        .btn-reject {
+            background: #FF0000;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 3px 10px;
+            font-size: .625rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #000;
+            margin-bottom: 12px;
+        }
+
+        .mb-24 {
+            margin-bottom: 24px;
+        }
+
+        .page-content {
+            padding: 20px 24px;
+        }
+
+        .foto-thumb {
+            width: 32px;
+            height: 32px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        .foto-placeholder {
+            width: 32px;
+            height: 32px;
+            background: #D9D9D9;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        /* --- Refined Action Sections --- */
+        .action-section {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            padding: 24px;
+            margin-bottom: 32px;
+            border: 1px solid #f0f0f0;
+        }
+
+        .action-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f8fafc;
+        }
+
+        .action-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .action-icon {
+            width: 36px;
+            height: 36px;
+            background: rgba(1, 111, 53, 0.1);
+            color: #016f35;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .action-title-text h2 {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        .action-title-text p {
+            font-size: 0.75rem;
+            color: #64748b;
+            margin: 2px 0 0 0;
+        }
+
+        .action-badge-count {
+            background: #016f35;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .action-table-container {
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid #f1f5f9;
+        }
+
+        .action-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8125rem;
+        }
+
+        .action-table th {
+            background: #f8fafc;
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #475569;
+            white-space: nowrap;
+        }
+
+        .action-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #334155;
+            vertical-align: middle;
+        }
+
+        .action-table tr:hover {
+            background: #fbfcfd;
+        }
+
+        .action-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .user-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-initial {
+            width: 32px;
+            height: 32px;
+            background: #e2e8f0;
+            color: #475569;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.75rem;
+        }
+
+        .item-name {
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .date-text {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        .note-input-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f8fafc;
+            padding: 4px 8px;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .note-input-wrap input {
+            border: none;
+            background: none;
+            outline: none;
+            font-size: 0.75rem;
+            width: 100%;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-action {
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-approve-sm {
+            background: #016f35;
+            color: white;
+        }
+
+        .btn-approve-sm:hover {
+            background: #015a2b;
+            transform: translateY(-1px);
+        }
+
+        .btn-reject-sm {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .btn-reject-sm:hover {
+            background: #fecaca;
+            transform: translateY(-1px);
+        }
+
+        .btn-confirm-sm {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-confirm-sm:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+        .empty-state {
+            padding: 48px 0;
+            text-align: center;
+        }
+
+        .empty-icon {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+            display: block;
+            opacity: 0.5;
+        }
+
+        .empty-text {
+            color: #94a3b8;
+            font-size: 0.875rem;
+        }
+
+        /* Pagination Styles */
+        .pagination-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            background: white;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .pagination-info {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        .pagination-info span {
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .page-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 32px;
+            height: 32px;
+            padding: 0 6px;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            color: #64748b;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .page-btn:hover:not(:disabled) {
+            background: #f8fafc;
+            color: #016f35;
+            border-color: #cbd5e1;
+        }
+
+        .page-btn.active {
+            background: #016f35;
+            color: white;
+            border-color: #016f35;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: #f8fafc;
+        }
+
+        /* Choices.js Custom Overrides for SIM Design */
+        .choices__inner {
+            background-color: white;
+            border: 1.6px solid #B0B0B0;
+            border-radius: 5px;
+            font-size: .875rem;
+            min-height: 40px;
+            padding: 4px 12px;
+            padding-right: 28px;
+            display: flex;
+            align-items: center;
+        }
+
+        .choices[data-type*="select-one"]::after {
+            border-color: #B0B0B0 transparent transparent transparent;
+            right: 14px;
+        }
+
+        .choices.is-open .choices__inner {
+            border-color: #016F35;
+            border-radius: 5px;
+        }
+
+        .choices.is-open[data-type*="select-one"]::after {
+            border-color: transparent transparent #016F35 transparent;
+        }
+
+        .choices__item--selectable.is-highlighted {
+            background-color: #f0fdf4 !important;
+            color: #016F35 !important;
+        }
+
+        .choices__list--dropdown {
+            border-color: #016F35;
+            border-radius: 5px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-top: 4px;
+            z-index: 1000;
+        }
+
+        .choices__input {
+            background-color: transparent;
+        }
+
+        /* Flatpickr Custom Theme */
+        .flatpickr-day.selected,
+        .flatpickr-day.startRange,
+        .flatpickr-day.endRange,
+        .flatpickr-day.selected.inRange,
+        .flatpickr-day.startRange.inRange,
+        .flatpickr-day.endRange.inRange,
+        .flatpickr-day.selected:focus,
+        .flatpickr-day.startRange:focus,
+        .flatpickr-day.endRange:focus,
+        .flatpickr-day.selected:hover,
+        .flatpickr-day.startRange:hover,
+        .flatpickr-day.endRange:hover,
+        .flatpickr-day.selected.prevMonthDay,
+        .flatpickr-day.startRange.prevMonthDay,
+        .flatpickr-day.endRange.prevMonthDay,
+        .flatpickr-day.selected.nextMonthDay,
+        .flatpickr-day.startRange.nextMonthDay,
+        .flatpickr-day.endRange.nextMonthDay {
+            background: #016F35;
+            border-color: #016F35;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-user">
+                <div class="user-avatar" id="nav-user-avatar">A</div>
+                <div class="user-info">
+                    <div class="name" id="nav-user-name">Admin</div>
+                    <div class="role-badge">Online</div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-link"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg"
+                            width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7" />
+                            <rect x="14" y="3" width="7" height="7" />
+                            <rect x="3" y="14" width="7" height="7" />
+                            <rect x="14" y="14" width="7" height="7" />
+                        </svg></span> Dashboard</a>
+                <a href="master-barang.html" class="nav-link active"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" />
+                            <line x1="3" y1="9" x2="21" y2="9" />
+                            <line x1="9" y1="21" x2="9" y2="9" />
+                        </svg></span> Data Barang</a>
+                <a href="history.html" class="nav-link"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg"
+                            width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10" />
+                            <polyline points="12 6 12 12 8 14" />
+                            <path d="M3.05 12A9 9 0 0 1 12 3v-1" />
+                            <path d="M3 8l1 4 3-2" />
+                        </svg></span> Riwayat Peminjaman</a>
+                <a href="laporan.html" class="nav-link"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg"
+                            width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" />
+                            <line x1="3" y1="9" x2="21" y2="9" />
+                            <line x1="3" y1="15" x2="21" y2="15" />
+                            <line x1="9" y1="3" x2="9" y2="21" />
+                            <line x1="15" y1="3" x2="15" y2="21" />
+                        </svg></span> Laporan</a>
+                <a href="notifications.html" class="nav-link"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                        </svg></span> Notifikasi</a>
+                <a href="../profile.html" class="nav-link"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                        </svg></span> Profile</a>
+                <a href="#" class="nav-link" onclick="handleLogoutLink(event)"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                            <polyline points="16 17 21 12 16 7" />
+                            <line x1="21" y1="12" x2="9" y2="12" />
+                        </svg></span> Sign Out</a>
+            </nav>
+        </aside>
+
+
+
+
+        <div class="main-content">
+            <header class="topbar">
+                <div class="search-wrapper">
+                    <div class="topbar-search">
+                        <input type="text" placeholder="Cari Barang Global" autocomplete="off" />
+                        <span class="search-icon"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8" />
+                                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                            </svg></span>
+                    </div>
+                    <div class="search-dropdown" id="search-dropdown"></div>
+                </div>
+                <div class="topbar-right" style="display:flex;align-items:center;gap:16px;">
+                    <span class="topbar-time" id="topbar-time"></span>
+                    <div id="topbar-notif-slot"></div>
+                </div>
+            </header>
+
+            <main class="page-content">
+                <div class="page-header mb-24"
+                    style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:13px">
+                    <div class="page-header-info">
+                        <h1>Data Barang</h1>
+                        <p>Kelola data aset inventaris IT disini.</p>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                        <button class="btn-add-data" onclick="openAddModal()">+ Tambah Data</button>
+                    </div>
+                </div>
+
+                <!-- TABLE BARANG -->
+                <div class="data-table-card mb-24">
+                    <table id="tbl-barang">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Nama Barang</th>
+                                <th>Kategori</th>
+                                <th>Kode Aset</th>
+                                <th>Merk</th>
+                                <th>Spesifikasi</th>
+                                <th>Kondisi</th>
+                                <th>Lokasi</th>
+                                <th>Foto</th>
+                                <th>Tanggal Beli</th>
+                                <th>Harga</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbl-body"></tbody>
+                    </table>
+                    <div class="pagination-container" id="pagination-container">
+                        <!-- Pagination will be rendered here -->
+                    </div>
+                </div>
+
+                <!-- PENGAJUAN PEMINJAMAN -->
+                <section class="action-section">
+                    <div class="action-header">
+                        <div class="action-title-wrap">
+                            <div class="action-icon">📋</div>
+                            <div class="action-title-text">
+                                <h2>Pengajuan Peminjaman Barang</h2>
+                                <p>Daftar permintaan barang yang menunggu persetujuan Anda</p>
+                            </div>
+                        </div>
+                        <div id="badge-pengajuan-count"></div>
+                    </div>
+                    <div class="action-table-container">
+                        <table class="action-table">
+                            <thead>
+                                <tr>
+                                    <th width="40">No</th>
+                                    <th>Pemohon</th>
+                                    <th>Barang</th>
+                                    <th>Keperluan</th>
+                                    <th>Waktu Pinjam</th>
+                                    <th>Diajukan Pada</th>
+                                    <th>Catatan Admin</th>
+                                    <th text-align="right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbl-pengajuan-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- KONFIRMASI PENGEMBALIAN -->
+                <section class="action-section">
+                    <div class="action-header">
+                        <div class="action-title-wrap">
+                            <div class="action-icon">📦</div>
+                            <div class="action-title-text">
+                                <h2>Konfirmasi Pengembalian Barang</h2>
+                                <p>Konfirmasi barang yang telah diterima kembali dan cek kondisinya</p>
+                            </div>
+                        </div>
+                        <div id="badge-pengembalian-count"></div>
+                    </div>
+                    <div class="action-table-container">
+                        <table class="action-table">
+                            <thead>
+                                <tr>
+                                    <th>Barang</th>
+                                    <th>Peminjam</th>
+                                    <th>Dept</th>
+                                    <th>Durasi Pinjam</th>
+                                    <th>Sisa Waktu</th>
+                                    <th text-align="right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbl-pengembalian-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL KONFIRMASI KEMBALI -->
+    <div class="modal" id="modal-return">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 class="modal-title">📥 Konfirmasi Pengembalian</h3>
+                <button class="modal-close" onclick="closeModal('modal-return')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div id="return-info"
+                    style="background:var(--primary-light);border-radius:8px;padding:14px;margin-bottom:20px;font-size:.875rem;line-height:1.7;">
+                </div>
+                <div class="mb-16">
+                    <label class="form-label">Kondisi Barang Setelah Kembali <span class="required">*</span></label>
+                    <select class="form-control" id="kondisi-akhir">
+                        <option value="Baik">Baik — Tidak ada kerusakan</option>
+                        <option value="Cukup">Cukup — Ada sedikit goresan/masalah minor</option>
+                        <option value="Rusak">Rusak — Ada kerusakan signifikan</option>
+                    </select>
+                </div>
+                <div id="kondisi-warning"
+                    style="display:none;background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.2);border-radius:8px;padding:12px;font-size:.875rem;color:#dc2626;margin-top:8px;">
+                    ⚠️ Barang akan ditandai <strong>Rusak</strong> dan tidak bisa dipinjam lagi. Catat untuk tindak
+                    lanjut perbaikan.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeModal('modal-return')">Batal</button>
+                <button class="btn btn-primary" onclick="doReturn()">✅ Konfirmasi Kembali</button>
+            </div>
+        </div>
+    </div>
+    <div class="modal" id="modal-barang">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-title">Tambah Barang</h3>
+                <button class="modal-close" onclick="closeModal('modal-barang')">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="form-barang" onsubmit="saveBarang(event)">
+                    <input type="hidden" id="edit-id" />
+                    <div class="form-row mb-16">
+                        <div>
+                            <label class="form-label">Kode Aset <span class="required">*</span></label>
+                            <input class="form-control" id="f-kode" placeholder="cth: IT-LPT-003" required />
+                        </div>
+                        <div>
+                            <label class="form-label">Kategori <span class="required">*</span></label>
+                            <select class="form-control" id="f-kategori" required>
+                                <option value="">Pilih Kategori</option>
+                                <option>Laptop</option>
+                                <option>Monitor</option>
+                                <option>Kabel</option>
+                                <option>Proyektor</option>
+                                <option>Mouse</option>
+                                <option>Keyboard</option>
+                                <option>Storage</option>
+                                <option>Aksesoris</option>
+                                <option>Lainnya</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group-inline mb-16">
+                        <label class="form-label">Nama Barang <span class="required">*</span></label>
+                        <input class="form-control" id="f-nama" placeholder="cth: Laptop Dell Latitude 5520" required />
+                    </div>
+                    <div class="form-row mb-16">
+                        <div>
+                            <label class="form-label">Merek</label>
+                            <input class="form-control" id="f-merek" placeholder="cth: Dell, HP, Lenovo..." />
+                        </div>
+                        <div>
+                            <label class="form-label">Kondisi</label>
+                            <select class="form-control" id="f-kondisi">
+                                <option>Baik</option>
+                                <option>Cukup</option>
+                                <option>Rusak</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group-inline mb-16">
+                        <label class="form-label">Spesifikasi</label>
+                        <textarea class="form-control" id="f-spek" rows="2"
+                            placeholder="cth: Intel Core i7, RAM 16GB, SSD 512GB..."></textarea>
+                    </div>
+                    <div class="form-row mb-16">
+                        <div>
+                            <label class="form-label">Lokasi</label>
+                            <input class="form-control" id="f-lokasi" placeholder="cth: Ruang IT..." />
+                        </div>
+                        <div>
+                            <label class="form-label">Status</label>
+                            <select class="form-control" id="f-status">
+                                <option>Tersedia</option>
+                                <option>Rusak</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row mb-16">
+                        <div>
+                            <label class="form-label">Tanggal Beli</label>
+                            <input type="date" class="form-control" id="f-tgl" />
+                        </div>
+                        <div>
+                            <label class="form-label">Harga (Rp)</label>
+                            <input type="number" class="form-control" id="f-harga" placeholder="0" min="0" />
+                        </div>
+                    </div>
+                    <div class="form-group-inline">
+                        <label class="form-label">Foto Barang</label>
+                        <div class="file-upload-form" id="drop-zone">
+                            <label for="f-foto" class="file-upload-label" id="file-label">
+                                <div class="file-upload-design">
+                                    <svg viewBox="0 0 640 512" height="1em">
+                                        <path
+                                            d="M144 480C64.5 480 0 415.5 0 336c0-62.8 40.2-116.2 96.2-135.9c-.1-2.7-.2-5.4-.2-8.1c0-88.4 71.6-160 160-160c59.3 0 111 32.2 138.7 80.2C409.9 102 428.3 96 448 96c53 0 96 43 96 96c0 12.2-2.3 23.8-6.4 34.6C596 238.4 640 290.1 640 352c0 70.7-57.3 128-128 128H144zm79-217c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l39-39V392c0 13.3 10.7 24 24 24s24-10.7 24-24V257.9l39 39c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-80-80c-9.4-9.4-24.6-9.4-33.9 0l-80 80z">
+                                        </path>
+                                    </svg>
+                                    <p id="file-name-display">Drag and Drop</p>
+                                    <p>or</p>
+                                    <span class="browse-button">Browse file</span>
+                                </div>
+                                <input id="f-foto" type="file" accept="image/*" />
+                            </label>
+                        </div>
+                        <img id="img-preview" class="img-preview"
+                            style="margin-top: 12px; display: none; margin-left: auto; margin-right: auto;" />
+                    </div>
+                    <div class="modal-footer" style="padding:0;margin-top:24px;border:none;">
+                        <button type="button" class="btn btn-ghost" onclick="closeModal('modal-barang')">Batal</button>
+                        <button type="submit" class="btn btn-primary">💾 Simpan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DETAIL -->
+    <div class="modal" id="modal-detail">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-header">
+                <h3 class="modal-title">Detail Barang</h3>
+                <button class="modal-close" onclick="closeModal('modal-detail')">✕</button>
+            </div>
+            <div class="modal-body" id="modal-detail-body"></div>
+        </div>
+    </div>
+
+    <script src="../assets/js/db.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/utils.js"></script>
+    <script src="../assets/js/notifications.js"></script>
+    <script src="../assets/js/topbar.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/id.js"></script>
+    <script src="../assets/js/admin-master-barang.js"></script>
+</body>
+
+</html>

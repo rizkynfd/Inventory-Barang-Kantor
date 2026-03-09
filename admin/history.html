@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Riwayat Peminjaman — SIM Inventaris</title>
+    <link rel="stylesheet" href="../assets/css/main.css" />
+    <style>
+        .page-header {
+            margin-bottom: 16px;
+        }
+
+        .page-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1a1f36;
+        }
+
+        .topbar-search {
+            display: flex;
+            align-items: center;
+            border: 1.6px solid #C8C8C8;
+            border-radius: 50px;
+            padding: 9px 16px;
+            gap: 8px;
+            min-width: 260px;
+            background: white;
+        }
+
+        .topbar-search input {
+            border: none;
+            outline: none;
+            font-family: inherit;
+            font-size: .875rem;
+            color: #949494;
+            width: 100%;
+        }
+
+        .topbar-search .search-icon {
+            color: #555;
+            font-size: 16px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .data-table-card {
+            background: white;
+            border-radius: var(--radius-md);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            margin-bottom: 32px;
+        }
+
+        .data-table-card table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table-card thead tr {
+            background: white;
+            box-shadow: 0 1px 1px rgba(0, 0, 0, 0.15);
+        }
+
+        .data-table-card thead th {
+            padding: 10px 12px;
+            text-align: left;
+            font-size: .875rem;
+            font-weight: 500;
+            color: #747474;
+            text-transform: capitalize;
+            letter-spacing: 0;
+            border-bottom: none;
+            background: white;
+        }
+
+        .data-table-card tbody td {
+            padding: 10px 12px;
+            vertical-align: middle;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: .75rem;
+            color: #000;
+            font-weight: 500;
+        }
+
+        .data-table-card tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table-card tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        .cat-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 10px;
+            border-radius: 100px;
+            font-size: .75rem;
+            font-weight: 500;
+        }
+
+        .cat-laptop {
+            background: rgba(81, 104, 255, 0.2);
+            color: #2600FF;
+        }
+
+        .cat-monitor {
+            background: rgba(1, 111, 53, 0.2);
+            color: #016F35;
+        }
+
+        .cat-kabel {
+            background: rgba(255, 234, 0, 0.2);
+            color: #FFB200;
+        }
+
+        .cat-mouse {
+            background: rgba(255, 0, 0, 0.2);
+            color: #FF0000;
+        }
+
+        .cat-default {
+            background: rgba(100, 116, 139, 0.12);
+            color: #64748b;
+        }
+
+        .stat-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 10px;
+            border-radius: 100px;
+            font-size: .75rem;
+            font-weight: 500;
+        }
+
+        .stat-dipinjam {
+            background: rgba(255, 178, 0, 0.2);
+            color: #FFB200;
+        }
+
+        .stat-dikembalikan {
+            background: rgba(1, 111, 53, 0.2);
+            color: #016F35;
+        }
+
+        .stat-rusak {
+            background: rgba(255, 0, 0, 0.2);
+            color: #FF0000;
+        }
+
+        .stat-default {
+            background: rgba(100, 116, 139, 0.12);
+            color: #64748b;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #000;
+            margin-bottom: 12px;
+        }
+
+        /* Karyawan cards */
+        .karyawan-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 16px;
+        }
+
+        .karyawan-card {
+            background: white;
+            border-radius: var(--radius-md);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            padding: 16px;
+        }
+
+        .karyawan-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: white;
+            margin: 0 auto 8px;
+        }
+
+        .karyawan-name {
+            text-align: center;
+            font-size: .9375rem;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .karyawan-divider {
+            border: none;
+            border-top: 1px solid rgba(116, 116, 116, 0.5);
+            margin: 6px 0;
+        }
+
+        .karyawan-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .625rem;
+            color: #747474;
+        }
+
+        .karyawan-table th {
+            font-weight: 500;
+            text-align: left;
+            padding: 3px 2px;
+        }
+
+        .karyawan-table td {
+            text-align: right;
+            padding: 3px 2px;
+        }
+
+        .btn-filter {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #016F35;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 6px 14px;
+            font-size: .75rem;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .mb-24 {
+            margin-bottom: 24px;
+        }
+
+        /* Filter button + dropdown */
+        .filter-wrap {
+            position: relative;
+            display: inline-block;
+        }
+
+        .filter-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+            z-index: 999;
+            padding: 14px 16px;
+            min-width: 180px;
+        }
+
+        .filter-dropdown.open {
+            display: block;
+        }
+
+        .filter-dropdown label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: .78rem;
+            font-weight: 500;
+            color: #1a1f36;
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
+
+        .filter-dropdown label input[type=checkbox] {
+            accent-color: #016F35;
+            width: 14px;
+            height: 14px;
+        }
+
+        .filter-dropdown-divider {
+            height: 1px;
+            background: #e2e8f0;
+            margin: 8px 0;
+        }
+
+        .filter-dropdown .filter-label-small {
+            font-size: .72rem;
+            font-weight: 600;
+            color: #747474;
+            margin-bottom: 5px;
+        }
+
+        .filter-nama-input {
+            width: 100%;
+            border: 1.4px solid #C8C8C8;
+            border-radius: 5px;
+            padding: 5px 9px;
+            font-size: .78rem;
+            outline: none;
+            font-family: inherit;
+            margin-bottom: 10px;
+        }
+
+        .filter-nama-input:focus {
+            border-color: #016F35;
+        }
+
+        .btn-terapkan {
+            width: 100%;
+            background: #016F35;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 6px 0;
+            font-size: .78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .2s;
+        }
+
+        .btn-terapkan:hover {
+            background: #015a2b;
+        }
+
+        .table-toolbar {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        /* Pagination Styles */
+        .pagination-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            background: white;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .pagination-info {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        .pagination-info span {
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .page-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 32px;
+            height: 32px;
+            padding: 0 6px;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            color: #64748b;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .page-btn:hover:not(:disabled) {
+            background: #f8fafc;
+            color: #016f35;
+            border-color: #cbd5e1;
+        }
+
+        .page-btn.active {
+            background: #016f35;
+            color: white;
+            border-color: #016f35;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: #f8fafc;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-user">
+                <div class="user-avatar" id="nav-user-avatar">A</div>
+                <div class="user-info">
+                    <div class="name" id="nav-user-name">Admin</div>
+                    <div class="role-badge">Online</div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-link"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg"
+                            width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7" />
+                            <rect x="14" y="3" width="7" height="7" />
+                            <rect x="3" y="14" width="7" height="7" />
+                            <rect x="14" y="14" width="7" height="7" />
+                        </svg></span> Dashboard</a>
+                <a href="master-barang.html" class="nav-link"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" />
+                            <line x1="3" y1="9" x2="21" y2="9" />
+                            <line x1="9" y1="21" x2="9" y2="9" />
+                        </svg></span> Data Barang</a>
+                <a href="history.html" class="nav-link active"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10" />
+                            <polyline points="12 6 12 12 8 14" />
+                            <path d="M3.05 12A9 9 0 0 1 12 3v-1" />
+                            <path d="M3 8l1 4 3-2" />
+                        </svg></span> Riwayat Peminjaman</a>
+                <a href="laporan.html" class="nav-link"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg"
+                            width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" />
+                            <line x1="3" y1="9" x2="21" y2="9" />
+                            <line x1="3" y1="15" x2="21" y2="15" />
+                            <line x1="9" y1="3" x2="9" y2="21" />
+                            <line x1="15" y1="3" x2="15" y2="21" />
+                        </svg></span> Laporan</a>
+                <a href="notifications.html" class="nav-link"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                        </svg></span> Notifikasi</a>
+                <a href="../profile.html" class="nav-link"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                        </svg></span> Profile</a>
+                <a href="#" class="nav-link" onclick="handleLogoutLink(event)"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                            <polyline points="16 17 21 12 16 7" />
+                            <line x1="21" y1="12" x2="9" y2="12" />
+                        </svg></span> Sign Out</a>
+            </nav>
+        </aside>
+
+        <script>
+            function handleLogoutLink(e) {
+                e.preventDefault();
+                Auth.logout();
+            }
+        </script>
+
+
+        <div class="main-content">
+            <header class="topbar">
+                <div class="search-wrapper">
+                    <div class="topbar-search">
+                        <input type="text" placeholder="Cari Barang Global" autocomplete="off" />
+                        <span class="search-icon"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8" />
+                                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                            </svg></span>
+                    </div>
+                    <div class="search-dropdown" id="search-dropdown"></div>
+                </div>
+                <div class="topbar-right" style="display:flex;align-items:center;gap:16px;">
+                    <span class="topbar-time" id="topbar-time"></span>
+                    <div id="topbar-notif-slot"></div>
+                </div>
+            </header>
+
+            <main class="page-content">
+                <div class="page-header mb-24"
+                    style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+                    <h1>Riwayat Peminjaman</h1>
+                </div>
+
+                <!-- TABLE RIWAYAT -->
+                <div class="table-toolbar">
+                    <div class="filter-wrap" id="filter-wrap">
+                        <button class="btn-filter" id="btn-filter-main" onclick="toggleFilterDropdown()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                stroke-linejoin="round" style="vertical-align:middle">
+                                <line x1="4" y1="6" x2="20" y2="6" />
+                                <line x1="8" y1="12" x2="16" y2="12" />
+                                <line x1="11" y1="18" x2="13" y2="18" />
+                            </svg>
+                            Filter
+                            <span id="filter-badge"
+                                style="display:none;background:white;color:#016F35;border-radius:50%;width:16px;height:16px;font-size:.6rem;font-weight:700;display:none;align-items:center;justify-content:center;margin-left:2px;">0</span>
+                        </button>
+                        <div class="filter-dropdown" id="filter-dropdown">
+                            <div class="filter-label-small" style="margin-bottom:8px;">Periode</div>
+                            <label><input type="checkbox" id="f-minggu"
+                                    onchange="onDateCheckboxChange('f-minggu'); applyFilter()"> 1
+                                Minggu Terakhir</label>
+                            <label><input type="checkbox" id="f-bulan"
+                                    onchange="onDateCheckboxChange('f-bulan'); applyFilter()"> 1
+                                Bulan Terakhir</label>
+                            <div class="filter-dropdown-divider"></div>
+                            <div class="filter-label-small">Status</div>
+                            <select class="filter-nama-input" id="f-status" style="margin-bottom:10px;"
+                                onchange="applyFilter()">
+                                <option value="">Semua Status</option>
+                                <option value="Disetujui">Dipinjam</option>
+                                <option value="Dikembalikan">Dikembalikan</option>
+                                <option value="Pending">Pending</option>
+                                <option value="Ditolak">Ditolak</option>
+                            </select>
+                            <div class="filter-label-small">Nama Barang</div>
+                            <input type="text" class="filter-nama-input" id="f-nama" placeholder="Cari nama barang..."
+                                oninput="applyFilter()" />
+                            <div style="display:flex;gap:6px;">
+                                <button class="btn-terapkan"
+                                    onclick="document.getElementById('filter-dropdown').classList.remove('open')">Terapkan</button>
+                                <button class="btn-terapkan" onclick="resetFilter()"
+                                    style="background:#94a3b8;">Reset</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-table-card mb-24" style="overflow-x:auto;">
+                    <table style="min-width:900px;">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Nama Barang</th>
+                                <th>Kategori</th>
+                                <th>Kode Aset</th>
+                                <th>Merk</th>
+                                <th>Spesifikasi</th>
+                                <th>Status</th>
+                                <th>Lokasi</th>
+                                <th>Peminjam</th>
+                                <th>Tanggal Pinjam</th>
+                                <th>Dikembalikan</th>
+                                <th>Estimasi Kembali</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbl-body"></tbody>
+                    </table>
+                    <div class="pagination-container" id="pagination-container">
+                        <!-- Pagination will be rendered here -->
+                    </div>
+                </div>
+
+                <!-- RIWAYAT KARYAWAN -->
+                <div class="section-title">Riwayat Peminjaman Karyawan</div>
+                <div class="karyawan-grid" id="karyawan-grid"></div>
+            </main>
+        </div>
+    </div>
+
+    <script src="../assets/js/db.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/utils.js"></script>
+    <script src="../assets/js/notifications.js"></script>
+    <script src="../assets/js/topbar.js"></script>
+    <script>
+        Auth.guard(['admin']);
+        initSidebar();
+        setActiveNav();
+        Notifications.init();
+
+        function getCatBadge(kat) {
+            const map = { 'Laptop': 'cat-laptop', 'Monitor': 'cat-monitor', 'Kabel': 'cat-kabel', 'Mouse': 'cat-mouse' };
+            return `<span class="cat-badge ${map[kat] || 'cat-default'}">${kat}</span>`;
+        }
+        function getStatBadge(s) {
+            const map = { 'Disetujui': 'stat-dipinjam', 'Dikembalikan': 'stat-dikembalikan', 'Rusak': 'stat-rusak' };
+            const label = s === 'Disetujui' ? 'Dipinjam' : s;
+            return `<span class="stat-badge ${map[s] || 'stat-default'}">${label}</span>`;
+        }
+
+        let allData = [];
+        let filteredData = [];
+        let currentPage = 1;
+        const itemsPerPage = 10;
+
+        function loadData() {
+            allData = DB.getPeminjaman().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            applyFilter();
+            renderKaryawan();
+        }
+
+        function toggleFilterDropdown() {
+            const dd = document.getElementById('filter-dropdown');
+            dd.classList.toggle('open');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', e => {
+            const wrap = document.getElementById('filter-wrap');
+            if (wrap && !wrap.contains(e.target)) {
+                document.getElementById('filter-dropdown').classList.remove('open');
+            }
+        });
+
+        /* Mutually exclusive checkboxes: selecting one unchecks the other */
+        function onDateCheckboxChange(changedId) {
+            if (changedId === 'f-minggu' && document.getElementById('f-minggu').checked) {
+                document.getElementById('f-bulan').checked = false;
+            } else if (changedId === 'f-bulan' && document.getElementById('f-bulan').checked) {
+                document.getElementById('f-minggu').checked = false;
+            }
+        }
+
+        /* Count active filters and update badge */
+        function updateFilterBadge() {
+            const fMinggu = document.getElementById('f-minggu')?.checked;
+            const fBulan = document.getElementById('f-bulan')?.checked;
+            const fNama = (document.getElementById('f-nama')?.value || '').trim();
+            const fStatus = (document.getElementById('f-status')?.value || '');
+            let count = 0;
+            if (fMinggu || fBulan) count++;
+            if (fNama) count++;
+            if (fStatus) count++;
+            const badge = document.getElementById('filter-badge');
+            const btn = document.getElementById('btn-filter-main');
+            if (count > 0) {
+                badge.textContent = count;
+                badge.style.display = 'inline-flex';
+                btn.style.background = '#015a2b';
+            } else {
+                badge.style.display = 'none';
+                btn.style.background = '';
+            }
+        }
+
+        function terapkanFilter() {
+            // applyFilter(); // applyFilter is now called by onchange/oninput
+            // updateFilterBadge(); // updateFilterBadge is now called by applyFilter
+            document.getElementById('filter-dropdown').classList.remove('open');
+        }
+
+        function resetFilter() {
+            document.getElementById('f-minggu').checked = false;
+            document.getElementById('f-bulan').checked = false;
+            document.getElementById('f-nama').value = '';
+            document.getElementById('f-status').value = '';
+            applyFilter();
+            // updateFilterBadge(); // updateFilterBadge is now called by applyFilter
+            document.getElementById('filter-dropdown').classList.remove('open');
+        }
+
+        function applyFilter() {
+            const q = (document.getElementById('table-search')?.value || '').toLowerCase().trim();
+            const fNama = (document.getElementById('f-nama')?.value || '').toLowerCase().trim();
+            const fMinggu = document.getElementById('f-minggu')?.checked;
+            const fBulan = document.getElementById('f-bulan')?.checked;
+            const fStatus = (document.getElementById('f-status')?.value || '');
+            const now = new Date();
+
+            filteredData = allData.filter(p => {
+                const b = DB.getBarangById(p.barangId);
+                const barangNama = (b?.nama || '').toLowerCase();
+                const userName = getUserName(p.userId).toLowerCase();
+
+                // Topbar search (nama barang or peminjam)
+                if (q && !barangNama.includes(q) && !userName.includes(q)) return false;
+
+                // Filter: nama barang (from filter panel)
+                if (fNama && !barangNama.includes(fNama)) return false;
+
+                // Filter: status
+                if (fStatus && p.status !== fStatus) return false;
+
+                // Filter: date range (1 Minggu = 7 days, 1 Bulan = 30 days)
+                if (fMinggu || fBulan) {
+                    const tglPinjam = new Date(p.tanggalPinjam);
+                    if (isNaN(tglPinjam.getTime())) return false;
+
+                    const diffTime = now.getTime() - tglPinjam.getTime();
+                    const diffDays = diffTime / (1000 * 3600 * 24);
+
+                    const maxDays = fMinggu ? 7 : 30;
+                    if (diffDays < 0 || diffDays > maxDays) return false;
+                }
+
+                return true;
+            });
+            currentPage = 1;
+            renderTable(filteredData);
+            updateFilterBadge();
+        }
+
+        function renderTable(list) {
+            const body = document.getElementById('tbl-body');
+            const totalItems = list.length;
+            const totalPages = Math.ceil(totalItems / itemsPerPage) || 1;
+
+            if (currentPage > totalPages) currentPage = totalPages;
+            if (currentPage < 1) currentPage = 1;
+
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = Math.min(startIndex + itemsPerPage, totalItems);
+            const currentList = list.slice(startIndex, endIndex);
+
+            if (totalItems === 0) {
+                body.innerHTML = `<tr><td colspan="12" style="text-align:center;padding:32px;color:var(--text-muted)">Tidak ada data.</td></tr>`;
+                renderPagination(0, 0, 0, 1);
+                return;
+            }
+            body.innerHTML = currentList.map((p, i) => {
+                const b = DB.getBarangById(p.barangId);
+                return `<tr>
+                    <td>${startIndex + i + 1}</td>
+                    <td>${b?.nama || '—'}</td>
+                    <td>${b ? getCatBadge(b.kategori) : '—'}</td>
+                    <td>${b?.kodeAset || '—'}</td>
+                    <td>${b?.merek || '—'}</td>
+                    <td style="max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${b?.spesifikasi || '—'}</td>
+                    <td>${getStatBadge(p.status)}</td>
+                    <td>${b?.lokasi || '—'}</td>
+                    <td>${getUserName(p.userId)}</td>
+                    <td>${formatDateShort(p.tanggalPinjam)}</td>
+                    <td>${p.returnedAt ? formatDateShort(p.returnedAt) : '—'}</td>
+                    <td>${formatDateShort(p.estimasiKembali)}</td>
+                </tr>`;
+            }).join('');
+
+            renderPagination(startIndex + 1, endIndex, totalItems, totalPages);
+        }
+
+        function renderPagination(start, end, total, totalPages) {
+            const container = document.getElementById('pagination-container');
+            if (!container) return;
+
+            if (total === 0) {
+                container.innerHTML = '';
+                return;
+            }
+
+            let pagesHtml = '';
+            for (let p = 1; p <= totalPages; p++) {
+                if (p === 1 || p === totalPages || (p >= currentPage - 1 && p <= currentPage + 1)) {
+                    pagesHtml += `<button class="page-btn ${p === currentPage ? 'active' : ''}" onclick="goToPage(${p})">${p}</button>`;
+                } else if (p === currentPage - 2 || p === currentPage + 2) {
+                    pagesHtml += `<span style="color:#94a3b8;margin:0 4px">...</span>`;
+                }
+            }
+
+            container.innerHTML = `
+                <div class="pagination-info">Menampilkan <span>${start}-${end}</span> dari <span>${total}</span> data</div>
+                <div class="pagination-controls">
+                    <button class="page-btn" onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>Prev</button>
+                    ${pagesHtml}
+                    <button class="page-btn" onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>Next</button>
+                </div>
+            `;
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            renderTable(filteredData);
+        }
+
+        function renderKaryawan() {
+            const users = DB.getUsers().filter(u => u.role !== 'admin');
+            const grid = document.getElementById('karyawan-grid');
+            const avatarColors = ['#FF0000', '#2B00FF', '#016F35', '#FF8800', '#6600CC'];
+            grid.innerHTML = users.map((u, idx) => {
+                const riwayat = allData.filter(p => p.userId === u.id && (p.status === 'Disetujui' || p.status === 'Dikembalikan'));
+                if (riwayat.length === 0) return '';
+                const color = avatarColors[idx % avatarColors.length];
+                const initial = (u.name || u.username || 'U').charAt(0).toUpperCase();
+                const rows = riwayat.slice(0, 3).map((p, i) => `
+                    <tr>
+                        <th>${i + 1}.</th>
+                        <td style="text-align:left;padding-left:4px">${getBarangName(p.barangId)}</td>
+                        <td>${formatDateShort(p.tanggalPinjam)} - ${formatDateShort(p.estimasiKembali)}</td>
+                    </tr>`).join('');
+                return `
+                <div class="karyawan-card">
+                    <div class="karyawan-avatar" style="background:${color}">${initial}</div>
+                    <div class="karyawan-name">${u.name || u.username}</div>
+                    <hr class="karyawan-divider">
+                    <table class="karyawan-table">
+                        <thead><tr><th>No.</th><th>Nama Barang</th><th style="text-align:right">Tanggal Pinjam</th></tr></thead>
+                        <tbody>${rows}</tbody>
+                    </table>
+                </div>`;
+            }).join('');
+            if (!grid.innerHTML.trim()) {
+                grid.innerHTML = '<div style="color:var(--text-muted)">Tidak ada riwayat karyawan.</div>';
+            }
+        }
+
+        loadData();
+    </script>
+</body>
+
+</html>

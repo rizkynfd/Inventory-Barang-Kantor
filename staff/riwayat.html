@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Status Peminjaman Saya — SIM Inventaris</title>
+    <link rel="stylesheet" href="../assets/css/main.css" />
+    <style>
+        /* Pagination Styles */
+        .pagination-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 24px;
+            background: white;
+            border-top: 1px solid #f1f5f9;
+            border-radius: 0 0 16px 16px;
+        }
+
+        .pagination-info {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        .pagination-info span {
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .page-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 32px;
+            height: 32px;
+            padding: 0 6px;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            color: #64748b;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .page-btn:hover:not(:disabled) {
+            background: #f8fafc;
+            color: #016f35;
+            border-color: #cbd5e1;
+        }
+
+        .page-btn.active {
+            background: #016f35;
+            color: white;
+            border-color: #016f35;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: #f8fafc;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-layout">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-user" style="padding-top: 24px;">
+                <div class="user-avatar" id="nav-user-avatar">S</div>
+                <div class="user-info">
+                    <div class="name" id="nav-user-name">Staff</div>
+                    <div class="role-badge">Online</div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-link"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg"
+                            width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                            <polyline points="9 22 9 12 15 12 15 22" />
+                        </svg></span> Home</a>
+                <a href="data-barang.html" class="nav-link"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" />
+                            <line x1="3" y1="9" x2="21" y2="9" />
+                            <line x1="9" y1="21" x2="9" y2="9" />
+                        </svg></span> Data Barang</a>
+                <a href="riwayat.html" class="nav-link active"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10" />
+                            <polyline points="12 6 12 12 8 14" />
+                            <path d="M3.05 12A9 9 0 0 1 12 3v-1" />
+                            <path d="M3 8l1 4 3-2" />
+                        </svg></span> Riwayat Peminjaman</a>
+                <a href="../profile.html" class="nav-link"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                        </svg></span> Profile</a>
+                <a href="#" class="nav-link" onclick="handleLogout(event)"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                            <polyline points="16 17 21 12 16 7" />
+                            <line x1="21" y1="12" x2="9" y2="12" />
+                        </svg></span> Sign Out</a>
+            </nav>
+        </aside>
+
+        <div class="main-content">
+            <header class="topbar">
+                <div class="topbar-left" style="display:flex;align-items:center;gap:12px;">
+                    <button id="sidebar-toggler">☰</button>
+                    <div class="search-wrapper">
+                        <div class="topbar-search">
+                            <input type="text" placeholder="Cari Barang" class="global-search-input"
+                                autocomplete="off" />
+                            <span class="search-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <circle cx="11" cy="11" r="8" />
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                                </svg>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="topbar-right" style="display:flex;align-items:center;gap:16px;">
+                    <span class="topbar-time" id="topbar-time"></span>
+                    <div id="topbar-notif-slot"></div>
+                </div>
+            </header>
+
+            <main class="page-content" style="padding-top: 8px;">
+                <!-- Page Title Update -->
+                <div style="margin-bottom: 24px;">
+                    <h2 style="font-size: 1.5rem; font-weight: 700; color: #1e293b; margin: 0;">Riwayat Peminjaman</h2>
+                    <p style="color: #64748b; font-size: 0.875rem; margin-top: 4px;">Pantau status barang yang sedang
+                        atau pernah Anda pinjam di sini.</p>
+                </div>
+
+                <!-- Stats -->
+                <div class="stat-grid mb-24" id="stat-grid" style="gap: 16px;"></div>
+
+                <!-- Active Loans -->
+                <div class="card mb-24" id="card-active"
+                    style="border: none; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border-radius: 16px;">
+                    <div class="card-header" style="border-bottom: 1px solid #f1f5f9; padding: 20px 24px;">
+                        <div>
+                            <div class="card-title" style="font-size: 1.125rem; font-weight: 700; color: #0f172a;">
+                                Sedang Dipinjam / Pending</div>
+                        </div>
+                    </div>
+                    <div class="table-wrapper" style="border-radius: 0 0 16px 16px;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr>
+                                    <th
+                                        style="padding: 16px 24px; text-align: left; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+                                        No</th>
+                                    <th
+                                        style="padding: 16px 24px; text-align: left; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+                                        Nama Barang</th>
+                                    <th
+                                        style="padding: 16px 24px; text-align: left; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+                                        Keperluan</th>
+                                    <th
+                                        style="padding: 16px 24px; text-align: left; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+                                        Tanggal Pinjam</th>
+                                    <th
+                                        style="padding: 16px 24px; text-align: left; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+                                        Est. Kembali</th>
+                                    <th
+                                        style="padding: 16px 24px; text-align: left; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+                                        Catatan Admin</th>
+                                    <th
+                                        style="padding: 16px 24px; text-align: left; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+                                        Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbl-active"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- History -->
+                <div class="card" style="border: none; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border-radius: 16px;">
+                    <div class="card-header"
+                        style="border-bottom: 1px solid #f1f5f9; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div class="card-title" style="font-size: 1.125rem; font-weight: 700; color: #0f172a;">
+                                Riwayat Peminjaman Karyawan</div>
+                        </div>
+                        <div
+                            style="display: flex; align-items: center; gap: 8px; background: #016f3514; padding: 6px 16px; border-radius: 999px;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                fill="none" stroke="#016F35" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                            </svg>
+                            <select class="filter-select" id="filter-status" onchange="onFilterChange()"
+                                style="border: none; background: transparent; color: #016F35; font-weight: 600; font-size: 0.875rem; padding: 0; outline: none; cursor: pointer;">
+                                <option value="">Semua Status</option>
+                                <option>Pending</option>
+                                <option>Disetujui</option>
+                                <option>Ditolak</option>
+                                <option>Dikembalikan</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-wrapper" style="border-radius: 0 0 16px 16px;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr>
+                                    <th
+                                        style="padding: 16px 24px; text-align: left; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+                                        No</th>
+                                    <th
+                                        style="padding: 16px 24px; text-align: left; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+                                        Nama Barang</th>
+                                    <th
+                                        style="padding: 16px 24px; text-align: left; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+                                        Merk/Kode</th>
+                                    <th
+                                        style="padding: 16px 24px; text-align: left; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+                                        Tanggal Pinjam</th>
+                                    <th
+                                        style="padding: 16px 24px; text-align: left; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+                                        Dikembalikan</th>
+                                    <th
+                                        style="padding: 16px 24px; text-align: left; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+                                        Catatan Admin</th>
+                                    <th
+                                        style="padding: 16px 24px; text-align: left; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+                                        Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbl-history"></tbody>
+                        </table>
+                        <div class="pagination-container" id="pagination-container">
+                            <!-- Pagination will be rendered here -->
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="../assets/js/db.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/utils.js"></script>
+    <script src="../assets/js/notifications.js"></script>
+    <script src="../assets/js/topbar.js"></script>
+    <script>
+        Auth.guard(['staff']);
+        const session = Auth.getSession();
+        document.getElementById('nav-user-name').textContent = session.name || session.username;
+        document.getElementById('nav-user-avatar').textContent = (session.name || session.username || 'S').charAt(0).toUpperCase();
+
+        function handleLogout(e) {
+            e.preventDefault();
+            Auth.logout();
+        }
+
+        Notifications.init();
+
+        function loadStats() {
+            const myPinjam = DB.getPeminjamanByUser(session.id);
+            const active = myPinjam.filter(p => p.status === 'Disetujui' && !p.returnedAt).length;
+            const pending = myPinjam.filter(p => p.status === 'Pending').length;
+            const kembali = myPinjam.filter(p => p.status === 'Dikembalikan').length;
+            const ditolak = myPinjam.filter(p => p.status === 'Ditolak').length;
+
+            const iconStyle = "display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 12px; font-size: 24px;";
+            const cardStyle = "background: white; border-radius: 16px; padding: 20px; display: flex; align-items: center; gap: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.03);";
+
+            const svgBox = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>`;
+            const svgClock = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`;
+            const svgCheck = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`;
+            const svgX = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>`;
+
+            document.getElementById('stat-grid').innerHTML = `
+              <div style="${cardStyle}">
+                  <div style="${iconStyle} background: #fff7ed; color: #ea580c;">${svgBox}</div>
+                  <div><div style="font-size: 20px; font-weight: 700; color: #0f172a; line-height: 1;">${active}</div><div style="font-size: 13px; color: #64748b; margin-top: 4px;">Sedang Dipinjam</div></div>
+              </div>
+              <div style="${cardStyle}">
+                  <div style="${iconStyle} background: #eff6ff; color: #3b82f6;">${svgClock}</div>
+                  <div><div style="font-size: 20px; font-weight: 700; color: #0f172a; line-height: 1;">${pending}</div><div style="font-size: 13px; color: #64748b; margin-top: 4px;">Menunggu Approval</div></div>
+              </div>
+              <div style="${cardStyle}">
+                  <div style="${iconStyle} background: #f0fdf4; color: #22c55e;">${svgCheck}</div>
+                  <div><div style="font-size: 20px; font-weight: 700; color: #0f172a; line-height: 1;">${kembali}</div><div style="font-size: 13px; color: #64748b; margin-top: 4px;">Sudah Dikembalikan</div></div>
+              </div>
+              <div style="${cardStyle}">
+                  <div style="${iconStyle} background: #fef2f2; color: #ef4444;">${svgX}</div>
+                  <div><div style="font-size: 20px; font-weight: 700; color: #0f172a; line-height: 1;">${ditolak}</div><div style="font-size: 13px; color: #64748b; margin-top: 4px;">Ditolak</div></div>
+              </div>
+            `;
+        }
+
+        const tdStyle = "padding: 16px 24px; color: #334155; font-size: 0.875rem; border-bottom: 1px solid #f1f5f9; vertical-align: middle;";
+
+        function loadActive() {
+            const active = DB.getPeminjamanByUser(session.id)
+                .filter(p => p.status === 'Pending' || (p.status === 'Disetujui' && !p.returnedAt))
+                .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+            const body = document.getElementById('tbl-active');
+            if (active.length === 0) {
+                body.innerHTML = `<tr><td colspan="6" style="${tdStyle} text-align: center; color: #94a3b8; padding: 32px;">Tidak ada peminjaman aktif atau pending saat ini.</td></tr>`;
+                return;
+            }
+            body.innerHTML = active.map((p, idx) => {
+                const b = DB.getBarangById(p.barangId);
+                const days = p.status === 'Disetujui' ? daysDiff(p.estimasiKembali) : null;
+                return `<tr>
+                    <td style="${tdStyle} font-weight: 500; width: 60px;">${idx + 1}</td>
+                    <td style="${tdStyle}">
+                      <div style="font-weight: 600; color: #0f172a;">${b?.nama || '—'}</div>
+                      <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 2px;">Kode: ${b?.kodeAset || ''}</div>
+                    </td>
+                    <td style="${tdStyle} max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${p.keperluan}">${p.keperluan}</td>
+                    <td style="${tdStyle}">${formatDateShort(p.tanggalPinjam)}</td>
+                    <td style="${tdStyle}">
+                      ${days !== null ? `<div style="margin-top: 4px; font-size: 0.75rem;">${days < 0 ? `<span style="color: #ef4444; font-weight: 600;">Terlambat ${Math.abs(days)}h</span>` : days === 0 ? `<span style="color: #f59e0b; font-weight: 600;">Hari ini</span>` : `<span style="color: #10b981;">${days}h lagi</span>`}</div>` : ''}
+                    </td>
+                    <td style="${tdStyle} max-width: 150px; font-size: 0.75rem; color: #475569;" title="${p.adminNote || ''}">${p.adminNote || '—'}</td>
+                    <td style="${tdStyle}">${statusBadgePill(p.status)}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        let historyCurrentPage = 1;
+        const historyItemsPerPage = 10;
+
+        function loadHistory() {
+            const filterStatus = document.getElementById('filter-status').value;
+            let list = DB.getPeminjamanByUser(session.id)
+                .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            if (filterStatus) list = list.filter(p => p.status === filterStatus);
+
+            const totalItems = list.length;
+            const totalPages = Math.ceil(totalItems / historyItemsPerPage) || 1;
+
+            if (historyCurrentPage > totalPages) historyCurrentPage = totalPages;
+            if (historyCurrentPage < 1) historyCurrentPage = 1;
+
+            const startIndex = (historyCurrentPage - 1) * historyItemsPerPage;
+            const endIndex = Math.min(startIndex + historyItemsPerPage, totalItems);
+            const currentList = list.slice(startIndex, endIndex);
+
+            const body = document.getElementById('tbl-history');
+            if (totalItems === 0) {
+                body.innerHTML = `<tr><td colspan="6" style="${tdStyle} text-align: center; color: #94a3b8; padding: 32px;">Belum ada riwayat peminjaman.</td></tr>`;
+                renderPagination(0, 0, 0, 1);
+                return;
+            }
+
+            body.innerHTML = currentList.map((p, idx) => {
+                const b = DB.getBarangById(p.barangId);
+                return `<tr>
+                    <td style="${tdStyle} font-weight: 500; width: 60px;">${startIndex + idx + 1}</td>
+                    <td style="${tdStyle} font-weight: 600; color: #0f172a;">${b?.nama || '—'}</td>
+                    <td style="${tdStyle}">
+                      <div>${b?.merek || b?.kategori || '—'}</div>
+                      <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 2px;">${b?.kodeAset || ''}</div>
+                    </td>
+                    <td style="${tdStyle}">${formatDateShort(p.tanggalPinjam)}</td>
+                    <td style="${tdStyle}">${p.returnedAt ? formatDateShort(p.returnedAt) : '—'}</td>
+                    <td style="${tdStyle} max-width: 150px; font-size: 0.75rem; color: #475569;" title="${p.adminNote || ''}">${p.adminNote || '—'}</td>
+                    <td style="${tdStyle}">${statusBadgePill(p.status)}</td>
+                </tr>`;
+            }).join('');
+
+            renderPagination(startIndex + 1, endIndex, totalItems, totalPages);
+        }
+
+        function renderPagination(start, end, total, totalPages) {
+            const container = document.getElementById('pagination-container');
+            if (!container) return;
+
+            if (total === 0) {
+                container.innerHTML = '';
+                return;
+            }
+
+            let pagesHtml = '';
+            for (let p = 1; p <= totalPages; p++) {
+                if (p === 1 || p === totalPages || (p >= historyCurrentPage - 1 && p <= historyCurrentPage + 1)) {
+                    pagesHtml += `<button class="page-btn ${p === historyCurrentPage ? 'active' : ''}" onclick="goToHistoryPage(${p})">${p}</button>`;
+                } else if (p === historyCurrentPage - 2 || p === historyCurrentPage + 2) {
+                    pagesHtml += `<span style="color:#94a3b8;margin:0 4px">...</span>`;
+                }
+            }
+
+            container.innerHTML = `
+                <div class="pagination-info">Menampilkan <span>${start}-${end}</span> dari <span>${total}</span> data</div>
+                <div class="pagination-controls">
+                    <button class="page-btn" onclick="goToHistoryPage(${historyCurrentPage - 1})" ${historyCurrentPage === 1 ? 'disabled' : ''}>Prev</button>
+                    ${pagesHtml}
+                    <button class="page-btn" onclick="goToHistoryPage(${historyCurrentPage + 1})" ${historyCurrentPage === totalPages ? 'disabled' : ''}>Next</button>
+                </div>
+            `;
+        }
+
+        function goToHistoryPage(page) {
+            historyCurrentPage = page;
+            loadHistory();
+        }
+
+        function onFilterChange() {
+            historyCurrentPage = 1;
+            loadHistory();
+        }
+
+        function statusBadgePill(status) {
+            let bg, color;
+            switch (status) {
+                case 'Disetujui': bg = '#dcfce7'; color = '#15803d'; break;
+                case 'Dikembalikan': bg = '#e0e7ff'; color = '#4338ca'; break;
+                case 'Pending': bg = '#fef3c7'; color = '#b45309'; break;
+                case 'Ditolak': bg = '#fee2e2'; color = '#b91c1c'; break;
+                default: bg = '#f1f5f9'; color = '#475569';
+            }
+            return `<span style="background: ${bg}; color: ${color}; padding: 4px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; display: inline-block;">${status}</span>`;
+        }
+
+        loadStats();
+        loadActive();
+        loadHistory();
+        initGlobalSearch();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Laporan — SIM Inventaris</title>
+    <link rel="stylesheet" href="../assets/css/main.css" />
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
+    <link href="https://cdn.jsdelivr.net/npm/gridjs/dist/theme/mermaid.min.css" rel="stylesheet" />
+    <style>
+        /* Flatpickr Custom Theme */
+        .flatpickr-day.selected,
+        .flatpickr-day.startRange,
+        .flatpickr-day.endRange,
+        .flatpickr-day.selected.inRange,
+        .flatpickr-day.startRange.inRange,
+        .flatpickr-day.endRange.inRange,
+        .flatpickr-day.selected:focus,
+        .flatpickr-day.startRange:focus,
+        .flatpickr-day.endRange:focus,
+        .flatpickr-day.selected:hover,
+        .flatpickr-day.startRange:hover,
+        .flatpickr-day.endRange:hover,
+        .flatpickr-day.selected.prevMonthDay,
+        .flatpickr-day.startRange.prevMonthDay,
+        .flatpickr-day.endRange.prevMonthDay,
+        .flatpickr-day.selected.nextMonthDay,
+        .flatpickr-day.startRange.nextMonthDay,
+        .flatpickr-day.endRange.nextMonthDay {
+            background: #016F35;
+            border-color: #016F35;
+        }
+
+        .page-header {
+            margin-bottom: 20px;
+        }
+
+        .page-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1a1f36;
+        }
+
+        .topbar-search {
+            display: flex;
+            align-items: center;
+            border: 1.6px solid #C8C8C8;
+            border-radius: 50px;
+            padding: 9px 16px;
+            gap: 8px;
+            min-width: 260px;
+            background: white;
+        }
+
+        .topbar-search input {
+            border: none;
+            outline: none;
+            font-family: inherit;
+            font-size: .875rem;
+            color: #949494;
+            width: 100%;
+        }
+
+        .topbar-search .search-icon {
+            color: #555;
+            font-size: 16px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Filter form card */
+        .filter-card {
+            background: white;
+            border-radius: var(--radius-md);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+            padding: 28px 32px;
+            margin-bottom: 24px;
+        }
+
+        .filter-form-row {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .filter-field label {
+            display: block;
+            font-size: .875rem;
+            font-weight: 400;
+            color: #000;
+            margin-bottom: 6px;
+        }
+
+        .filter-field label span {
+            color: #FF0000;
+        }
+
+        .filter-date-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1.6px solid #B0B0B0;
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: .875rem;
+            outline: none;
+            background: white;
+            color: #1a1f36;
+        }
+
+        .filter-date-input:focus {
+            border-color: #016F35;
+        }
+
+        .filter-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-export-as {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #016F35;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-size: .875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all .2s ease;
+        }
+
+        .btn-export-as:hover {
+            background: #015a2b;
+        }
+
+        .btn-export {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #016F35;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-size: .875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all .2s ease;
+        }
+
+        .btn-export:hover {
+            background: #015a2b;
+        }
+
+        /* History table */
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #000;
+            margin-bottom: 12px;
+        }
+
+        .data-table-card {
+            background: white;
+            border-radius: var(--radius-md);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+
+        .data-table-card table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table-card thead tr {
+            background: white;
+            box-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+        }
+
+        .data-table-card thead th {
+            padding: 10px 14px;
+            text-align: left;
+            font-size: .875rem;
+            font-weight: 500;
+            color: #747474;
+            text-transform: capitalize;
+            letter-spacing: 0;
+            border-bottom: none;
+            background: white;
+        }
+
+        .data-table-card tbody td {
+            padding: 10px 14px;
+            vertical-align: middle;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: .75rem;
+            color: #000;
+            font-weight: 500;
+        }
+
+        .data-table-card tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table-card tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        /* Override Grid.js styles to fit SIM design */
+        .gridjs-container {
+            font-family: inherit;
+            color: #000;
+        }
+
+        .gridjs-wrapper {
+            box-shadow: none;
+            border: none;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .gridjs-table {
+            width: 100%;
+        }
+
+        .gridjs-th {
+            padding: 10px 14px;
+            font-size: .875rem;
+            font-weight: 500;
+            color: #747474;
+            background: white !important;
+            border: none !important;
+            border-bottom: 1px solid #e5e7eb !important;
+        }
+
+        .gridjs-td {
+            padding: 10px 14px;
+            font-size: .75rem;
+            font-weight: 500;
+            color: #000;
+            border: none !important;
+            border-bottom: 1px solid #f0f0f0 !important;
+            background-color: transparent !important;
+        }
+
+        .gridjs-tr:hover .gridjs-td {
+            background: #f9fafb !important;
+        }
+
+        .gridjs-search {
+            float: left;
+            margin-bottom: 16px;
+            margin-left: 16px;
+            margin-top: 16px;
+        }
+
+        .gridjs-search-input {
+            border: 1.6px solid #C8C8C8;
+            border-radius: 50px;
+            padding: 8px 16px;
+            font-size: .875rem;
+            width: 250px;
+        }
+
+        .gridjs-search-input:focus {
+            outline: none;
+            border-color: #016F35;
+            box-shadow: 0 0 0 2px rgba(1, 111, 53, 0.1);
+        }
+
+        .gridjs-pagination {
+            padding: 12px 16px;
+            border-top: none;
+        }
+
+        .gridjs-pages button {
+            border-radius: 4px;
+            color: #64748b;
+            font-weight: 500;
+            transition: all 0.2s;
+            border: 1px solid #e2e8f0;
+            padding: 4px 10px;
+        }
+
+        .gridjs-pages button:hover {
+            color: #016F35;
+            background: #f8fafc;
+            border-color: #cbd5e1;
+        }
+
+        .gridjs-pages button.gridjs-currentPage {
+            background: #016F35 !important;
+            color: white !important;
+            border-color: #016F35 !important;
+            font-weight: 600;
+        }
+
+        .gridjs-footer {
+            border: none !important;
+            box-shadow: none !important;
+            padding: 0;
+            background: white;
+            border-top: 1px solid #f1f5f9 !important;
+        }
+
+        .file-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #016F35;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 2px 10px;
+            font-size: .625rem;
+            font-weight: 500;
+            cursor: pointer;
+            min-width: 42px;
+        }
+
+        .file-btn:hover {
+            background: #015a2b;
+        }
+
+        .edit-note-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: .875rem;
+            color: #757575;
+            padding: 2px 4px;
+        }
+
+        .edit-note-btn:hover {
+            color: #016F35;
+        }
+
+        /* Export format select dropdown */
+        .export-format-select {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 10px;
+            background: #016F35;
+            color: white;
+            font-family: inherit;
+            font-size: .875rem;
+            font-weight: 500;
+            cursor: pointer;
+            outline: none;
+            appearance: none;
+            padding-right: 28px;
+        }
+
+        .export-select-wrap {
+            position: relative;
+            display: inline-block;
+        }
+
+        .export-select-wrap::after {
+            content: '▾';
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            pointer-events: none;
+            font-size: .75rem;
+        }
+
+        .mb-24 {
+            margin-bottom: 24px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-user">
+                <div class="user-avatar" id="nav-user-avatar">A</div>
+                <div class="user-info">
+                    <div class="name" id="nav-user-name">Admin</div>
+                    <div class="role-badge">Online</div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-link"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg"
+                            width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7" />
+                            <rect x="14" y="3" width="7" height="7" />
+                            <rect x="3" y="14" width="7" height="7" />
+                            <rect x="14" y="14" width="7" height="7" />
+                        </svg></span> Dashboard</a>
+                <a href="master-barang.html" class="nav-link"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" />
+                            <line x1="3" y1="9" x2="21" y2="9" />
+                            <line x1="9" y1="21" x2="9" y2="9" />
+                        </svg></span> Data Barang</a>
+                <a href="history.html" class="nav-link"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg"
+                            width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10" />
+                            <polyline points="12 6 12 12 8 14" />
+                            <path d="M3.05 12A9 9 0 0 1 12 3v-1" />
+                            <path d="M3 8l1 4 3-2" />
+                        </svg></span> Riwayat Peminjaman</a>
+                <a href="laporan.html" class="nav-link active"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" />
+                            <line x1="3" y1="9" x2="21" y2="9" />
+                            <line x1="3" y1="15" x2="21" y2="15" />
+                            <line x1="9" y1="3" x2="9" y2="21" />
+                            <line x1="15" y1="3" x2="15" y2="21" />
+                        </svg></span> Laporan</a>
+                <a href="notifications.html" class="nav-link"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                        </svg></span> Notifikasi</a>
+                <a href="../profile.html" class="nav-link"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                        </svg></span> Profile</a>
+                <a href="#" class="nav-link" onclick="handleLogoutLink(event)"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                            <polyline points="16 17 21 12 16 7" />
+                            <line x1="21" y1="12" x2="9" y2="12" />
+                        </svg></span> Sign Out</a>
+            </nav>
+        </aside>
+
+        <script>
+            function handleLogoutLink(e) {
+                e.preventDefault();
+                Auth.logout();
+            }
+        </script>
+
+
+        <div class="main-content">
+            <header class="topbar">
+                <div class="search-wrapper">
+                    <div class="topbar-search">
+                        <input type="text" placeholder="Cari Barang" autocomplete="off" />
+                        <span class="search-icon"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8" />
+                                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                            </svg></span>
+                    </div>
+                    <div class="search-dropdown" id="search-dropdown"></div>
+                </div>
+                <div class="topbar-right" style="display:flex;align-items:center;gap:16px;">
+                    <span class="topbar-time" id="topbar-time"></span>
+                    <div id="topbar-notif-slot"></div>
+                </div>
+            </header>
+
+            <main class="page-content">
+                <div class="page-header">
+                    <h1>Laporan</h1>
+                </div>
+
+                <!-- Filter Card -->
+                <div class="filter-card mb-24">
+                    <div class="filter-form-row">
+                        <div class="filter-field">
+                            <label>Tanggal Awal <span>*</span></label>
+                            <input type="date" class="filter-date-input" id="filter-dari" />
+                        </div>
+                        <div class="filter-field">
+                            <label>Tanggal Akhir <span>*</span></label>
+                            <input type="date" class="filter-date-input" id="filter-sampai" />
+                        </div>
+                        <div class="filter-field">
+                            <label>Catatan</label>
+                            <input type="text" class="filter-date-input" id="filter-catatan"
+                                placeholder="Tambahkan catatan laporan..." />
+                        </div>
+                    </div>
+                    <div class="filter-actions">
+                        <div class="export-select-wrap">
+                            <select class="export-format-select" id="export-format">
+                                <option value="pdf">Export As ▾ PDF</option>
+                                <option value="excel">Export As ▾ Excel</option>
+                            </select>
+                        </div>
+                        <button class="btn-export" onclick="doExport()">Export</button>
+                    </div>
+                </div>
+
+                <!-- Riwayat Laporan -->
+                <div class="section-title mb-24">Riwayat Laporan</div>
+                <div class="data-table-card" id="laporan-table-wrapper">
+                    <!-- Grid.js will mount here -->
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="../assets/js/db.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/utils.js"></script>
+    <script src="../assets/js/notifications.js"></script>
+    <script src="../assets/js/topbar.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/id.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gridjs/dist/gridjs.umd.js"></script>
+    <script>
+        Auth.guard(['admin']);
+        initSidebar();
+        setActiveNav();
+        Notifications.init();
+
+        // Initialize Flatpickr for filter dates
+        flatpickr("#filter-dari", {
+            locale: "id",
+            dateFormat: "Y-m-d",
+            allowInput: true
+        });
+        flatpickr("#filter-sampai", {
+            locale: "id",
+            dateFormat: "Y-m-d",
+            allowInput: true
+        });
+
+        const LAPORAN_KEY = 'sim_riwayat_laporan';
+        let mainGrid;
+
+        function getRiwayat() {
+            try { return JSON.parse(localStorage.getItem(LAPORAN_KEY)) || []; }
+            catch { return []; }
+        }
+        function saveRiwayat(list) {
+            localStorage.setItem(LAPORAN_KEY, JSON.stringify(list));
+        }
+
+        function renderRiwayat() {
+            const list = getRiwayat();
+            const session = Auth.getSession();
+
+            const tableData = list.map((r, i) => [
+                i + 1,
+                r.dari,
+                r.sampai,
+                r.pengirim || session.name || 'Admin',
+                r.dikirimPada,
+                gridjs.html(`
+                    <input type="text" value="${r.catatan || ''}"
+                        style="border:none;outline:none;font-size:.75rem;font-family:inherit;width:200px;max-width:240px;overflow:hidden;text-overflow:ellipsis"
+                        id="note-${i}" />
+                    <button class="edit-note-btn" onclick="saveNote(${i})">✏️</button>
+                `),
+                gridjs.html(`
+                    <button class="file-btn" onclick="downloadFile(${i})">${r.tipe === 'excel' ? 'Excel' : 'PDF'}</button>
+                `)
+            ]);
+
+            if (mainGrid) {
+                mainGrid.updateConfig({
+                    data: tableData
+                }).forceRender();
+            } else {
+                const wrapper = document.getElementById("laporan-table-wrapper");
+                if (wrapper) wrapper.innerHTML = '';
+                mainGrid = new gridjs.Grid({
+                    columns: ['No', 'Tanggal Awal', 'Tanggal Akhir', 'Pengirim', 'Dikirim pada', 'Catatan', 'File'],
+                    data: tableData,
+                    search: {
+                        placeholder: 'Cari riwayat laporan...'
+                    },
+                    pagination: {
+                        limit: 10,
+                        summary: true
+                    },
+                    sort: true,
+                    language: {
+                        search: { placeholder: 'Cari riwayat laporan...' },
+                        pagination: {
+                            previous: 'Sebelumnya',
+                            next: 'Berikutnya',
+                            showing: 'Menampilkan',
+                            results: () => 'data'
+                        },
+                        noRecordsFound: 'Belum ada riwayat laporan.'
+                    }
+                }).render(document.getElementById("laporan-table-wrapper"));
+            }
+        }
+
+        function saveNote(idx) {
+            const list = getRiwayat();
+            const val = document.getElementById('note-' + idx)?.value || '';
+            list[idx].catatan = val;
+            saveRiwayat(list);
+            showToast('Catatan disimpan.', 'success');
+        }
+
+        function doExport() {
+            const dari = document.getElementById('filter-dari').value;
+            const sampai = document.getElementById('filter-sampai').value;
+            const catatan = document.getElementById('filter-catatan').value.trim();
+            const format = document.getElementById('export-format').value;
+            const session = Auth.getSession();
+
+            if (!dari || !sampai) { showToast('Pilih tanggal awal dan akhir terlebih dahulu!', 'error'); return; }
+            if (new Date(dari) > new Date(sampai)) { showToast('Tanggal awal tidak boleh melebihi tanggal akhir!', 'error'); return; }
+
+            // Filter peminjaman by date range
+            const allPeminjaman = DB.getPeminjaman().filter(p => {
+                const tgl = new Date(p.createdAt || p.tanggalPinjam);
+                return tgl >= new Date(dari) && tgl <= new Date(sampai + 'T23:59:59');
+            });
+
+            const headers = ['Peminjam', 'Barang', 'Tgl Pinjam', 'Est. Kembali', 'Dikembalikan', 'Status'];
+            const rows = allPeminjaman.map(p => [
+                getUserName(p.userId), getBarangName(p.barangId),
+                formatDateShort(p.tanggalPinjam), formatDateShort(p.estimasiKembali),
+                p.returnedAt ? formatDateShort(p.returnedAt) : '—', p.status
+            ]);
+
+            const fileName = `Laporan_${dari}_sd_${sampai}`;
+
+            if (format === 'pdf') {
+                exportToPDF(`Laporan Peminjaman (${dari} s.d. ${sampai})`, headers, rows, fileName);
+            } else {
+                const data = allPeminjaman.map(p => ({
+                    'Peminjam': getUserName(p.userId),
+                    'Barang': getBarangName(p.barangId),
+                    'Tgl Pinjam': p.tanggalPinjam,
+                    'Est. Kembali': p.estimasiKembali,
+                    'Dikembalikan': p.returnedAt || '—',
+                    'Status': p.status
+                }));
+                exportToExcel(data, fileName, 'Laporan');
+            }
+
+            // Save to riwayat
+            const riwayat = getRiwayat();
+            riwayat.unshift({
+                dari: dari,
+                sampai: sampai,
+                pengirim: session.name || 'Admin',
+                dikirimPada: new Date().toLocaleDateString('id-ID'),
+                tipe: format,
+                catatan: catatan,
+            });
+            saveRiwayat(riwayat);
+            renderRiwayat();
+            showToast('Laporan berhasil diekspor!', 'success');
+        }
+
+        function downloadFile(idx) {
+            const list = getRiwayat();
+            const r = list[idx];
+            if (!r) return;
+            // Re-generate file
+            const allPeminjaman = DB.getPeminjaman().filter(p => {
+                const tgl = new Date(p.createdAt || p.tanggalPinjam);
+                return tgl >= new Date(r.dari) && tgl <= new Date(r.sampai + 'T23:59:59');
+            });
+            const headers = ['Peminjam', 'Barang', 'Tgl Pinjam', 'Est. Kembali', 'Dikembalikan', 'Status'];
+            const rows = allPeminjaman.map(p => [
+                getUserName(p.userId), getBarangName(p.barangId),
+                formatDateShort(p.tanggalPinjam), formatDateShort(p.estimasiKembali),
+                p.returnedAt ? formatDateShort(p.returnedAt) : '—', p.status
+            ]);
+            const fileName = `Laporan_${r.dari}_sd_${r.sampai}`;
+            if (r.tipe === 'excel') {
+                const data = allPeminjaman.map(p => ({
+                    'Peminjam': getUserName(p.userId), 'Barang': getBarangName(p.barangId),
+                    'Tgl Pinjam': p.tanggalPinjam, 'Est. Kembali': p.estimasiKembali,
+                    'Dikembalikan': p.returnedAt || '—', 'Status': p.status
+                }));
+                exportToExcel(data, fileName, 'Laporan');
+            } else {
+                exportToPDF(`Laporan Peminjaman (${r.dari} s.d. ${r.sampai})`, headers, rows, fileName);
+            }
+        }
+
+        try {
+            renderRiwayat();
+        } catch (err) {
+            console.error("Grid.js Error:", err);
+            document.getElementById("laporan-table-wrapper").innerHTML =
+                '<div style="padding:20px;color:red">Gagal memuat tabel riwayat. Coba refresh halaman.</div>';
+        }
+    </script>
+</body>
+
+</html>

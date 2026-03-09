@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — Inventory Kantor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* ── Background & floating decorations ── */
+    body {
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      background: #016F35;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Animated gradient overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 20% 50%, rgba(2, 160, 77, .35) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 50% at 80% 20%, rgba(1, 80, 40, .45) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 40% at 70% 90%, rgba(0, 120, 55, .3) 0%, transparent 60%);
+      animation: bgPulse 8s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    @keyframes bgPulse {
+      0% {
+        opacity: .8;
+      }
+
+      100% {
+        opacity: 1;
+      }
+    }
+
+    /* ── Floating circles ── */
+    .bg-circle {
+      position: fixed;
+      border-radius: 50%;
+      opacity: .12;
+      pointer-events: none;
+    }
+
+    .bg-circle-1 {
+      width: 520px;
+      height: 520px;
+      background: #02A04D;
+      top: -140px;
+      left: -140px;
+      animation: floatA 9s ease-in-out infinite;
+    }
+
+    .bg-circle-2 {
+      width: 380px;
+      height: 380px;
+      background: #02A04D;
+      bottom: -100px;
+      right: -80px;
+      animation: floatB 11s ease-in-out infinite;
+    }
+
+    .bg-circle-3 {
+      width: 180px;
+      height: 180px;
+      background: #fff;
+      top: 30%;
+      left: 55%;
+      animation: floatC 7s ease-in-out infinite;
+    }
+
+    @keyframes floatA {
+
+      0%,
+      100% {
+        transform: translate(0, 0) scale(1);
+      }
+
+      50% {
+        transform: translate(30px, 40px) scale(1.06);
+      }
+    }
+
+    @keyframes floatB {
+
+      0%,
+      100% {
+        transform: translate(0, 0) scale(1);
+      }
+
+      50% {
+        transform: translate(-25px, -30px) scale(1.04);
+      }
+    }
+
+    @keyframes floatC {
+
+      0%,
+      100% {
+        transform: translate(0, 0);
+        opacity: .12;
+      }
+
+      50% {
+        transform: translate(-15px, 20px);
+        opacity: .07;
+      }
+    }
+
+    /* ── Card ── */
+    .card {
+      position: relative;
+      background: #fff;
+      border-radius: 20px;
+      width: 520px;
+      padding: 48px 46px 52px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, .22), 0 4px 16px rgba(0, 0, 0, .12);
+      animation: cardIn .55s cubic-bezier(.22, .68, 0, 1.2) both;
+    }
+
+    @keyframes cardIn {
+      from {
+        opacity: 0;
+        transform: translateY(32px) scale(.96);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Subtle top accent bar */
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 46px;
+      right: 46px;
+      height: 3px;
+      background: linear-gradient(90deg, #02A04D, #01c861, #02A04D);
+      border-radius: 0 0 4px 4px;
+      background-size: 200% 100%;
+      animation: shimmer 3s linear infinite;
+    }
+
+    @keyframes shimmer {
+      0% {
+        background-position: 0% 0;
+      }
+
+      100% {
+        background-position: 200% 0;
+      }
+    }
+
+    /* ── Title ── */
+    .card-title {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 700;
+      color: #02A04D;
+      margin-bottom: 28px;
+      animation: fadeDown .5s .1s ease both;
+    }
+
+    @keyframes fadeDown {
+      from {
+        opacity: 0;
+        transform: translateY(-12px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ── Tabs ── */
+    .tabs {
+      display: flex;
+      align-items: flex-end;
+      margin-bottom: 32px;
+      animation: fadeDown .5s .18s ease both;
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding-bottom: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 20px;
+      font-weight: 600;
+      color: rgba(0, 0, 0, .45);
+      border-bottom: 2px solid rgba(0, 0, 0, .15);
+      transition: color .25s, border-color .25s;
+      position: relative;
+    }
+
+    .tab-btn::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 50%;
+      right: 50%;
+      height: 2.5px;
+      background: #02A04D;
+      transition: left .3s cubic-bezier(.4, 0, .2, 1), right .3s cubic-bezier(.4, 0, .2, 1);
+      border-radius: 2px;
+    }
+
+    .tab-btn.active {
+      color: #02A04D;
+      border-bottom-color: rgba(0, 0, 0, .15);
+    }
+
+    .tab-btn.active::after {
+      left: 0;
+      right: 0;
+    }
+
+    /* ── Form ── */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 17px;
+      font-weight: 600;
+      color: #111;
+      margin-bottom: 8px;
+      transition: color .2s;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .form-group input {
+      width: 100%;
+      height: 52px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1.6px solid #C8C8C8;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: #222;
+      outline: none;
+      transition: border-color .22s, box-shadow .22s, transform .15s;
+      background: #fafafa;
+    }
+
+    .form-group input::placeholder {
+      color: rgba(0, 0, 0, .40);
+    }
+
+    .form-group input:focus {
+      border-color: #02A04D;
+      box-shadow: 0 0 0 3.5px rgba(2, 160, 77, .13);
+      background: #fff;
+      transform: translateY(-1px);
+    }
+
+    /* ── Submit button ── */
+    .btn-submit {
+      width: 100%;
+      height: 55px;
+      background: linear-gradient(135deg, #02A04D 0%, #01c861 100%);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 20px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 12px;
+      position: relative;
+      overflow: hidden;
+      transition: transform .18s, box-shadow .18s;
+      box-shadow: 0 4px 14px rgba(2, 160, 77, .35);
+    }
+
+    .btn-submit::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255, 255, 255, .18) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .btn-submit:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(2, 160, 77, .45);
+    }
+
+    .btn-submit:active:not(:disabled) {
+      transform: translateY(0);
+      box-shadow: 0 2px 8px rgba(2, 160, 77, .3);
+    }
+
+    .btn-submit:disabled {
+      opacity: .7;
+      cursor: not-allowed;
+    }
+
+    /* Ripple effect */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .35);
+      transform: scale(0);
+      animation: rippleAnim .55s linear;
+      pointer-events: none;
+    }
+
+    @keyframes rippleAnim {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    /* ── Error ── */
+    .error-msg {
+      display: none;
+      background: rgba(239, 68, 68, .07);
+      border: 1px solid rgba(239, 68, 68, .2);
+      border-radius: 8px;
+      padding: 12px;
+      color: #dc2626;
+      font-size: 14px;
+      margin-bottom: 16px;
+      animation: shakeX .4s ease;
+    }
+
+    @keyframes shakeX {
+
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+
+      20% {
+        transform: translateX(-6px);
+      }
+
+      40% {
+        transform: translateX(6px);
+      }
+
+      60% {
+        transform: translateX(-4px);
+      }
+
+      80% {
+        transform: translateX(4px);
+      }
+    }
+
+    /* ── Tab panels ── */
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: panelIn .3s ease both;
+    }
+
+    @keyframes panelIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ── Stagger form groups ── */
+    .tab-panel.active .form-group:nth-child(1) {
+      animation: fadeUp .35s .05s ease both;
+    }
+
+    .tab-panel.active .form-group:nth-child(2) {
+      animation: fadeUp .35s .1s ease both;
+    }
+
+    .tab-panel.active .form-group:nth-child(3) {
+      animation: fadeUp .35s .15s ease both;
+    }
+
+    .tab-panel.active .form-group:nth-child(4) {
+      animation: fadeUp .35s .2s ease both;
+    }
+
+    .tab-panel.active .btn-submit {
+      animation: fadeUp .35s .22s ease both;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Floating decorative circles -->
+  <div class="bg-circle bg-circle-1"></div>
+  <div class="bg-circle bg-circle-2"></div>
+  <div class="bg-circle bg-circle-3"></div>
+
+  <div class="card">
+    <div class="card-title">Inventory Kantor</div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-masuk" onclick="switchTab('masuk')">Masuk</button>
+      <button class="tab-btn" id="tab-daftar" onclick="switchTab('daftar')">Daftar</button>
+    </div>
+
+    <!-- Login Panel -->
+    <div class="tab-panel active" id="panel-masuk">
+      <div class="error-msg" id="login-error"></div>
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="login-email">Email</label>
+          <div class="input-wrap">
+            <input type="email" id="login-email" placeholder="Masukkan email" autocomplete="email" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <div class="input-wrap">
+            <input type="password" id="login-password" placeholder="Masukkan password" autocomplete="current-password"
+              required />
+          </div>
+        </div>
+        <button type="submit" class="btn-submit" id="login-btn" onclick="addRipple(event)">Masuk</button>
+      </form>
+    </div>
+
+    <!-- Register Panel -->
+    <div class="tab-panel" id="panel-daftar">
+      <div class="error-msg" id="register-error"></div>
+      <form onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label for="reg-username">Username</label>
+          <div class="input-wrap">
+            <input type="text" id="reg-username" placeholder="Masukkan username" autocomplete="username" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Email</label>
+          <div class="input-wrap">
+            <input type="email" id="reg-email" placeholder="Masukkan email" autocomplete="email" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Password</label>
+          <div class="input-wrap">
+            <input type="password" id="reg-password" placeholder="Masukkan password" autocomplete="new-password"
+              required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="reg-confirm">Konfirmasi Password</label>
+          <div class="input-wrap">
+            <input type="password" id="reg-confirm" placeholder="Ketik ulang password" autocomplete="new-password"
+              required />
+          </div>
+        </div>
+        <button type="submit" class="btn-submit" id="register-btn" onclick="addRipple(event)">Daftar</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="assets/js/db.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script>
+    // Redirect if already logged in
+    if (Auth.isLoggedIn()) {
+      Auth.redirectToDashboard(Auth.getRole());
+    }
+
+    /* ── Tab switch ── */
+    function switchTab(tab) {
+      document.getElementById('tab-masuk').classList.toggle('active', tab === 'masuk');
+      document.getElementById('tab-daftar').classList.toggle('active', tab === 'daftar');
+      document.getElementById('panel-masuk').classList.toggle('active', tab === 'masuk');
+      document.getElementById('panel-daftar').classList.toggle('active', tab === 'daftar');
+      document.getElementById('login-error').style.display = 'none';
+      document.getElementById('register-error').style.display = 'none';
+    }
+
+    /* ── Ripple on button click ── */
+    function addRipple(e) {
+      const btn = e.currentTarget;
+      const r = document.createElement('span');
+      const d = Math.max(btn.offsetWidth, btn.offsetHeight);
+      const rect = btn.getBoundingClientRect();
+      r.className = 'ripple';
+      r.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - rect.left - d / 2}px;top:${e.clientY - rect.top - d / 2}px`;
+      btn.appendChild(r);
+      setTimeout(() => r.remove(), 600);
+    }
+
+    /* ── Login ── */
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      const errorEl = document.getElementById('login-error');
+      const btn = document.getElementById('login-btn');
+
+      errorEl.style.display = 'none';
+      btn.textContent = 'Memproses...';
+      btn.disabled = true;
+
+      setTimeout(() => {
+        const users = DB.getUsers();
+        const user = users.find(u =>
+          (u.email === email || u.username === email) && u.password === password
+        );
+
+        if (user) {
+          Auth.login(user);
+          Auth.redirectToDashboard(user.role);
+        } else {
+          errorEl.style.display = 'block';
+          // re-trigger shake animation
+          errorEl.style.animation = 'none';
+          void errorEl.offsetWidth;
+          errorEl.style.animation = '';
+          errorEl.textContent = '❌ Email atau password salah. Silakan coba lagi.';
+          btn.textContent = 'Masuk';
+          btn.disabled = false;
+          document.getElementById('login-password').value = '';
+          document.getElementById('login-password').focus();
+        }
+      }, 600);
+    }
+
+    /* ── Register ── */
+    function handleRegister(e) {
+      e.preventDefault();
+      const username = document.getElementById('reg-username').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-password').value;
+      const confirm = document.getElementById('reg-confirm').value;
+      const errorEl = document.getElementById('register-error');
+      const btn = document.getElementById('register-btn');
+
+      const showError = (msg) => {
+        errorEl.style.display = 'block';
+        errorEl.style.animation = 'none';
+        void errorEl.offsetWidth;
+        errorEl.style.animation = '';
+        errorEl.textContent = msg;
+      };
+
+      errorEl.style.display = 'none';
+
+      if (password !== confirm) { showError('❌ Password dan konfirmasi password tidak cocok.'); return; }
+
+      const users = DB.getUsers();
+      if (users.find(u => u.username === username)) { showError('❌ Username sudah digunakan.'); return; }
+      if (users.find(u => u.email === email)) { showError('❌ Email sudah terdaftar.'); return; }
+
+      btn.textContent = 'Memproses...';
+      btn.disabled = true;
+
+      setTimeout(() => {
+        const newUser = {
+          id: DB._id(), username, password,
+          name: username, role: 'staff', email, department: ''
+        };
+        const allUsers = DB.getUsers();
+        allUsers.push(newUser);
+        DB._set('sim_users', allUsers);
+        Auth.login(newUser);
+        Auth.redirectToDashboard(newUser.role);
+      }, 600);
+    }
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard Manager — SIM Inventaris</title>
+    <link rel="stylesheet" href="../assets/css/main.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* ── Page header ── */
+        .page-header {
+            margin-bottom: 8px;
+        }
+
+        .page-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1a1f36;
+        }
+
+        .page-header p {
+            font-size: .875rem;
+            color: rgba(0, 0, 0, 0.5);
+            margin-top: 2px;
+        }
+
+        /* ── Stat cards (gradient green) ── */
+        .grid-3-equal {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card-gradient {
+            background: linear-gradient(180deg, #016F35 0%, #02D566 100%);
+            border-radius: 10px;
+            padding: 28px 32px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            transition: transform .2s ease;
+        }
+
+        .stat-card-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(1, 111, 53, 0.3);
+        }
+
+        .stat-num {
+            font-size: 3rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .stat-text {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .stat-card-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0.85;
+        }
+
+        .stat-card-icon img {
+            width: 90px;
+            height: 90px;
+            object-fit: contain;
+            filter: brightness(0) invert(1);
+            opacity: 0.35;
+        }
+
+        /* ── Chart card ── */
+        .chart-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            padding: 24px 28px;
+            margin-bottom: 24px;
+        }
+
+        .chart-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .chart-date-range {
+            font-size: .8125rem;
+            color: #9291A5;
+            margin-bottom: 2px;
+        }
+
+        .chart-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #1E1B39;
+        }
+
+        .filter-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #016F35;
+            color: white;
+            border-radius: 5px;
+            padding: 7px 14px;
+            font-size: .875rem;
+            font-weight: 400;
+            border: none;
+            cursor: pointer;
+        }
+
+        .chart-wrap {
+            height: 300px;
+        }
+
+        /* ── Section title ── */
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #000;
+            margin-bottom: 12px;
+        }
+
+        /* ── Tempo cards grid ── */
+        .borrowing-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        /* ── Tempo card (match reference exactly) ── */
+        .tempo-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+
+        .tempo-img-block {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 12px 12px 0;
+        }
+
+        .tempo-img-thumb {
+            width: 50px;
+            height: 50px;
+            background: #D9D9D9;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #757575;
+        }
+
+        .tempo-body {
+            padding: 8px 12px 14px;
+        }
+
+        .tempo-name {
+            font-size: .9375rem;
+            font-weight: 500;
+            color: #000;
+            margin-bottom: 6px;
+        }
+
+        .tempo-divider {
+            border: none;
+            border-top: 1px solid rgba(116, 116, 116, 0.5);
+            margin: 4px 0;
+        }
+
+        .tempo-row-header {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0 2px;
+        }
+
+        .tempo-row-header span {
+            font-size: .625rem;
+            color: #747474;
+        }
+
+        .tempo-row-data {
+            display: flex;
+            justify-content: space-between;
+            padding: 2px 0 4px;
+        }
+
+        .tempo-row-data span {
+            font-size: .625rem;
+            color: #747474;
+        }
+
+        .tempo-sisa {
+            font-size: .625rem;
+            color: #000;
+            margin-top: 4px;
+        }
+
+        .tempo-kembali {
+            font-size: .625rem;
+            color: #000;
+            margin-top: 2px;
+        }
+
+        .mb-24 {
+            margin-bottom: 24px;
+        }
+
+        .mb-16 {
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-user">
+                <div class="user-avatar" id="nav-user-avatar">M</div>
+                <div class="user-info">
+                    <div class="name" id="nav-user-name">Manager</div>
+                    <div class="role-badge">Online</div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-link active"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7" />
+                            <rect x="14" y="3" width="7" height="7" />
+                            <rect x="3" y="14" width="7" height="7" />
+                            <rect x="14" y="14" width="7" height="7" />
+                        </svg></span> Dashboard</a>
+                <a href="laporan.html" class="nav-link"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg"
+                            width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" />
+                            <line x1="3" y1="9" x2="21" y2="9" />
+                            <line x1="3" y1="15" x2="21" y2="15" />
+                            <line x1="9" y1="3" x2="9" y2="21" />
+                            <line x1="15" y1="3" x2="15" y2="21" />
+                        </svg></span> Laporan</a>
+                <a href="../profile.html" class="nav-link"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                        </svg></span> Profile</a>
+                <a href="#" class="nav-link" onclick="handleLogout(event)"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                            <polyline points="16 17 21 12 16 7" />
+                            <line x1="21" y1="12" x2="9" y2="12" />
+                        </svg></span> Sign Out</a>
+            </nav>
+        </aside>
+
+        <div class="main-content">
+            <header class="topbar">
+                <div class="search-wrapper">
+                    <div class="topbar-search">
+                        <input type="text" placeholder="Cari Laporan" id="search-input" autocomplete="off" />
+                        <span class="search-icon"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8" />
+                                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                            </svg></span>
+                    </div>
+                </div>
+                <div class="topbar-right" style="display:flex;align-items:center;gap:16px;">
+                    <span class="topbar-time" id="topbar-time"></span>
+                    <div id="topbar-notif-slot"></div>
+                </div>
+            </header>
+
+            <main class="page-content">
+                <!-- Page Header -->
+                <div class="page-header mb-16">
+                    <div class="page-header-info">
+                        <h1>Dashboard</h1>
+                        <p>Data keseluruhan dan grafik ditampilkan disini.</p>
+                    </div>
+                </div>
+
+                <!-- KPI Stat Cards -->
+                <div class="grid-3-equal" id="stat-grid"></div>
+
+                <!-- Chart Card -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-date-range" id="chart-date-range"></div>
+                            <div class="chart-title">Kondisi Barang</div>
+                        </div>
+                        <button class="filter-pill" id="filter-pill-btn" onclick="toggleFilterDropdown()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                stroke-linejoin="round" style="vertical-align:middle;">
+                                <rect x="3" y="3" width="7" height="7" rx="1" />
+                                <rect x="14" y="3" width="7" height="7" rx="1" />
+                                <rect x="3" y="14" width="7" height="7" rx="1" />
+                                <rect x="14" y="14" width="7" height="7" rx="1" />
+                            </svg>
+                            <span id="filter-label">Semua</span> <svg xmlns="http://www.w3.org/2000/svg" width="12"
+                                height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="6 9 12 15 18 9" />
+                            </svg>
+                        </button>
+                        <!-- simple dropdown -->
+                        <div id="filter-dropdown"
+                            style="display:none;position:absolute;right:28px;margin-top:40px;background:white;border:1px solid #e2e8f0;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.1);z-index:99;min-width:140px;">
+                            <div onclick="setFilter('Semua')"
+                                style="padding:10px 16px;cursor:pointer;font-size:.875rem;">Semua</div>
+                            <div onclick="setFilter('Laptop')"
+                                style="padding:10px 16px;cursor:pointer;font-size:.875rem;">Laptop</div>
+                            <div onclick="setFilter('Monitor')"
+                                style="padding:10px 16px;cursor:pointer;font-size:.875rem;">Monitor</div>
+                            <div onclick="setFilter('Mouse')"
+                                style="padding:10px 16px;cursor:pointer;font-size:.875rem;">Mouse</div>
+                            <div onclick="setFilter('Kabel')"
+                                style="padding:10px 16px;cursor:pointer;font-size:.875rem;">Kabel</div>
+                            <div onclick="setFilter('Proyektor')"
+                                style="padding:10px 16px;cursor:pointer;font-size:.875rem;">Proyektor</div>
+                        </div>
+                    </div>
+                    <div class="chart-wrap">
+                        <canvas id="chartKondisi"></canvas>
+                    </div>
+                </div>
+
+                <!-- Mendekati Tempo Pengembalian -->
+                <div class="section-title">Mendekati Tempo Pengembalian</div>
+                <div class="borrowing-cards-grid" id="tempo-grid"></div>
+
+            </main>
+        </div>
+    </div>
+
+    <script src="../assets/js/db.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/utils.js"></script>
+    <script src="../assets/js/notifications.js"></script>
+    <script src="../assets/js/topbar.js"></script>
+    <script>
+        Auth.guard(['manager']);
+        const session = Auth.getSession();
+
+        // Setup User Info
+        document.getElementById('nav-user-name').textContent = session.name || session.username;
+        document.getElementById('nav-user-avatar').textContent = (session.name || session.username || 'M').charAt(0).toUpperCase();
+
+        function handleLogout(e) {
+            e.preventDefault();
+            Auth.logout();
+        }
+
+        Notifications.init();
+
+        /* ── Chart date-range label ── */
+        (() => {
+            const pad = n => String(n).padStart(2, '0');
+            const today = new Date();
+            const fmt = `${pad(today.getDate())}/${pad(today.getMonth() + 1)}/${today.getFullYear()}`;
+            document.getElementById('chart-date-range').textContent = `Per Tanggal: ${fmt}`;
+        })();
+
+        /* ── Stat Cards ── */
+        const stats = DB.getStats();
+        document.getElementById('stat-grid').innerHTML = [
+            { img: '../assets/Images/Total.png', label: 'Total Barang', value: stats.totalAset },
+            { img: '../assets/Images/Dipinjam.png', label: 'Jumlah Barang Dipinjam', value: stats.dipinjam },
+            { img: '../assets/Images/Rusak.png', label: 'Jumlah Barang Rusak', value: stats.rusak },
+        ].map(s => `
+        <div class="stat-card-gradient">
+            <div>
+                <div class="stat-num">${s.value}</div>
+                <div class="stat-text">${s.label}</div>
+            </div>
+            <div class="stat-card-icon"><img src="${s.img}" alt="icon" /></div>
+        </div>`).join('');
+
+        /* ── Bar Chart — Kondisi Barang ── */
+        let myChart = null;
+        let activeFilter = 'Semua';
+
+        function getChartData(filter) {
+            const barang = DB.getBarang();
+            let filtered = barang;
+            if (filter !== 'Semua') {
+                filtered = barang.filter(b => b.kategori === filter);
+            }
+
+            const counts = { tersedia: 0, dipinjam: 0, rusak: 0, dihapus: 0 };
+
+            filtered.forEach(b => {
+                if (b.status === 'Dihapus') counts.dihapus++;
+                else if (b.status === 'Dipinjam') counts.dipinjam++;
+                else if (b.kondisi === 'Rusak') counts.rusak++;
+                else counts.tersedia++;
+            });
+
+            return [counts.tersedia, counts.dipinjam, counts.rusak, counts.dihapus];
+        }
+
+        function renderChart(filter) {
+            const ctx = document.getElementById('chartKondisi');
+            const data = getChartData(filter);
+
+            if (myChart) myChart.destroy();
+            myChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Tersedia', 'Dipinjam', 'Rusak', 'Dihapus'],
+                    datasets: [{
+                        label: 'Jumlah Barang',
+                        data: data,
+                        backgroundColor: [
+                            '#016F35', // Tersedia (Green)
+                            '#FFB200', // Dipinjam (Orange/Yellow)
+                            '#FF0000', // Rusak (Red)
+                            '#94A3B8'  // Dihapus (Gray)
+                        ],
+                        borderRadius: { topLeft: 6, topRight: 6 },
+                        borderSkipped: false,
+                        barPercentage: 0.6,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: 600, easing: 'easeInOutQuart' },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15,23,42,0.85)',
+                            padding: 12, cornerRadius: 8,
+                            callbacks: { label: ctx => `  ${ctx.raw} barang` }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                color: '#615E83',
+                                font: { size: 11 },
+                                stepSize: 1,
+                                precision: 0 // Only show integers
+                            },
+                            grid: { color: '#E5E5EF' },
+                        },
+                        x: {
+                            ticks: { color: '#615E83', font: { size: 12, weight: '500' } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+        renderChart('Semua');
+
+        function toggleFilterDropdown() {
+            const dd = document.getElementById('filter-dropdown');
+            dd.style.display = dd.style.display === 'none' ? 'block' : 'none';
+        }
+        function setFilter(f) {
+            activeFilter = f;
+            document.getElementById('filter-label').textContent = f;
+            document.getElementById('filter-dropdown').style.display = 'none';
+            renderChart(f);
+        }
+        // Close dropdown on outside click
+        document.addEventListener('click', e => {
+            if (!e.target.closest('#filter-pill-btn') && !e.target.closest('#filter-dropdown')) {
+                document.getElementById('filter-dropdown').style.display = 'none';
+            }
+        });
+
+        /* ── Tempo Cards ── */
+        const jatuhTempo = DB.getPeminjaman().filter(p => {
+            if (p.status !== 'Disetujui' || p.returnedAt) return false;
+            const days = Math.ceil((new Date(p.estimasiKembali) - new Date()) / 86400000);
+            return days <= 7;
+        }).sort((a, b) => new Date(a.estimasiKembali) - new Date(b.estimasiKembali));
+
+        const tempoGrid = document.getElementById('tempo-grid');
+
+        if (jatuhTempo.length === 0) {
+            tempoGrid.innerHTML = '<div style="color:var(--text-muted);padding:16px">Tidak ada yang mendekati jatuh tempo 🎉</div>';
+        } else {
+            // Live countdown helper
+            function calcCountdown(isoDate) {
+                const diff = new Date(isoDate) - new Date();
+                if (diff <= 0) return '00:00:00';
+                const h = Math.floor(diff / 3600000);
+                const m = Math.floor((diff % 3600000) / 60000);
+                const s = Math.floor((diff % 60000) / 1000);
+                return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            }
+            function fmtDateTime(iso) {
+                if (!iso) return '—';
+                const d = new Date(iso);
+                const pad = n => String(n).padStart(2, '0');
+                return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} - ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+            }
+
+            tempoGrid.innerHTML = jatuhTempo.map((p, idx) => {
+                const barangNama = getBarangName(p.barangId);
+                const userName = getUserName(p.userId);
+                const tglPinjam = formatDateShort(p.tanggalPinjam);
+                const tglKembali = fmtDateTime(p.estimasiKembali);
+                const initial = barangNama.charAt(0).toUpperCase();
+
+                return `
+            <div class="tempo-card">
+                <div class="tempo-img-block">
+                    <div class="tempo-img-thumb">${initial}</div>
+                </div>
+                <div class="tempo-body">
+                    <div class="tempo-name">${barangNama}</div>
+                    <hr class="tempo-divider">
+                    <div class="tempo-row-header">
+                        <span>Nama Peminjam</span>
+                        <span>Tanggal Pinjam</span>
+                    </div>
+                    <hr class="tempo-divider">
+                    <div class="tempo-row-data">
+                        <span>${userName}</span>
+                        <span>${tglPinjam} - ${formatDateShort(p.estimasiKembali)}</span>
+                    </div>
+                    <hr class="tempo-divider">
+                    <div class="tempo-sisa">Sisa waktu : <span id="countdown-${idx}">${calcCountdown(p.estimasiKembali)}</span></div>
+                    <div class="tempo-kembali">Dikembalikan pada : ${tglKembali}</div>
+                </div>
+            </div>`;
+            }).join('');
+
+            // Update countdowns every second
+            setInterval(() => {
+                jatuhTempo.forEach((p, idx) => {
+                    const el = document.getElementById('countdown-' + idx);
+                    if (el) el.textContent = calcCountdown(p.estimasiKembali);
+                });
+            }, 1000);
+        }
+    </script>
+</body>
+
+</html>

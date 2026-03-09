@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Laporan Manager — SIM Inventaris</title>
+    <link rel="stylesheet" href="../assets/css/main.css" />
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/gridjs/dist/theme/mermaid.min.css" rel="stylesheet" />
+    <style>
+        /* ── Override Grid.js styles to fit SIM design ── */
+        .gridjs-container {
+            font-family: inherit;
+            color: #000;
+        }
+
+        .gridjs-wrapper {
+            box-shadow: none;
+            border: none;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .gridjs-table {
+            width: 100%;
+        }
+
+        .gridjs-th {
+            padding: 10px 14px;
+            font-size: .875rem;
+            font-weight: 500;
+            color: #747474;
+            background: white !important;
+            border: none !important;
+            border-bottom: 1px solid #e5e7eb !important;
+        }
+
+        .gridjs-td {
+            padding: 10px 14px;
+            font-size: .75rem;
+            font-weight: 500;
+            color: #000;
+            border: none !important;
+            border-bottom: 1px solid #f0f0f0 !important;
+            background-color: transparent !important;
+        }
+
+        .gridjs-tr:hover .gridjs-td {
+            background: #f9fafb !important;
+        }
+
+        .gridjs-search {
+            float: left;
+            margin-bottom: 16px;
+            margin-left: 16px;
+            margin-top: 16px;
+        }
+
+        .gridjs-search-input {
+            border: 1.6px solid #C8C8C8;
+            border-radius: 50px;
+            padding: 8px 16px;
+            font-size: .875rem;
+            width: 250px;
+        }
+
+        .gridjs-search-input:focus {
+            outline: none;
+            border-color: #016F35;
+            box-shadow: 0 0 0 2px rgba(1, 111, 53, 0.1);
+        }
+
+        .gridjs-pagination {
+            padding: 12px 16px;
+            border-top: none;
+        }
+
+        .gridjs-pages button {
+            border-radius: 4px;
+            color: #64748b;
+            font-weight: 500;
+            transition: all 0.2s;
+            border: 1px solid #e2e8f0;
+            padding: 4px 10px;
+        }
+
+        .gridjs-pages button:hover {
+            color: #016F35;
+            background: #f8fafc;
+            border-color: #cbd5e1;
+        }
+
+        .gridjs-pages button.gridjs-currentPage {
+            background: #016F35 !important;
+            color: white !important;
+            border-color: #016F35 !important;
+            font-weight: 600;
+        }
+
+        .gridjs-footer {
+            border: none !important;
+            box-shadow: none !important;
+            padding: 0;
+            background: white;
+            border-top: 1px solid #f1f5f9 !important;
+        }
+
+        /* ── Stat cards (gradient green) ── */
+        .stat-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .stat-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card-gradient {
+            background: linear-gradient(180deg, #016F35 0%, #02D566 100%);
+            border-radius: 10px;
+            padding: 24px 28px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            transition: transform .2s ease;
+        }
+
+        .stat-card-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(1, 111, 53, 0.3);
+        }
+
+        .stat-num {
+            font-size: 2.2rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .stat-text {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .stat-card-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0.85;
+        }
+
+        .stat-card-icon svg {
+            width: 80px;
+            height: 80px;
+            color: white;
+            opacity: 0.35;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-layout">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-user">
+                <div class="user-avatar" id="nav-user-avatar">M</div>
+                <div class="user-info">
+                    <div class="name" id="nav-user-name">Manager</div>
+                    <div class="role-badge">Online</div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-link"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg"
+                            width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7" />
+                            <rect x="14" y="3" width="7" height="7" />
+                            <rect x="3" y="14" width="7" height="7" />
+                            <rect x="14" y="14" width="7" height="7" />
+                        </svg></span> Dashboard</a>
+                <a href="laporan.html" class="nav-link active"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" />
+                            <line x1="3" y1="9" x2="21" y2="9" />
+                            <line x1="3" y1="15" x2="21" y2="15" />
+                            <line x1="9" y1="3" x2="9" y2="21" />
+                            <line x1="15" y1="3" x2="15" y2="21" />
+                        </svg></span> Laporan</a>
+                <a href="../profile.html" class="nav-link"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                        </svg></span> Profile</a>
+                <a href="#" class="nav-link" onclick="handleLogout(event)"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                            <polyline points="16 17 21 12 16 7" />
+                            <line x1="21" y1="12" x2="9" y2="12" />
+                        </svg></span> Sign Out</a>
+            </nav>
+        </aside>
+
+        <div class="main-content">
+            <header class="topbar">
+                <div class="search-wrapper">
+                    <div class="topbar-search">
+                        <input type="text" placeholder="Cari Laporan" id="search-input" autocomplete="off" />
+                        <span class="search-icon"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8" />
+                                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                            </svg></span>
+                    </div>
+                </div>
+                <div class="topbar-right" style="display:flex;align-items:center;gap:16px;">
+                    <span class="topbar-time" id="topbar-time"></span>
+                    <div id="topbar-notif-slot"></div>
+                </div>
+            </header>
+
+            <main class="page-content">
+                <!-- Page Header -->
+                <div class="page-header mb-20" style="margin-bottom: 24px;">
+                    <h1 style="font-size: 2rem; font-weight: 700; color: #1a1f36;">Laporan</h1>
+                </div>
+
+                <div class="tabs mb-20">
+                    <button class="tab-btn active" onclick="switchTab('masuk',this)">Kotak Masuk</button>
+                    <button class="tab-btn" onclick="switchTab('inventaris',this)">Live Inventaris</button>
+                    <button class="tab-btn" onclick="switchTab('transaksi',this)">Live Transaksi</button>
+                    <button class="tab-btn" onclick="switchTab('keuangan',this)">Live Keuangan</button>
+                </div>
+
+                <!-- TAB KOTAK MASUK (STATIC) -->
+                <div class="tab-content active" id="tab-masuk">
+                    <div class="card" style="padding: 0; overflow: hidden;" id="wrap-masuk">
+                    </div>
+                </div>
+
+                <!-- TAB INVENTARIS -->
+                <div class="tab-content" id="tab-inventaris">
+                    <div class="stat-grid mb-20" id="inv-stats"></div>
+                    <div class="card" style="padding: 0; overflow: hidden;">
+                        <div class="card-header" style="padding: 16px;">
+                            <div>
+                                <div class="card-title">📦 Daftar Lengkap Inventaris</div>
+                                <div class="card-subtitle" id="inv-subtitle"></div>
+                            </div>
+                            <div style="display:flex;gap:8px">
+                                <button class="btn btn-success btn-sm" onclick="exportInvExcel()">Excel</button>
+                                <button class="btn btn-danger btn-sm" onclick="exportInvPDF()">PDF</button>
+                            </div>
+                        </div>
+                        <div id="wrap-inv"></div>
+                    </div>
+                </div>
+
+                <!-- TAB TRANSAKSI -->
+                <div class="tab-content" id="tab-transaksi">
+                    <div class="stat-grid mb-20" id="trx-stats"></div>
+                    <div class="card" style="padding: 0; overflow: hidden;">
+                        <div class="card-header" style="padding: 16px;">
+                            <div class="card-title">📋 Riwayat Transaksi</div>
+                            <div style="display:flex;gap:8px">
+                                <button class="btn btn-success btn-sm" onclick="exportTrxExcel()">Excel</button>
+                                <button class="btn btn-danger btn-sm" onclick="exportTrxPDF()">PDF</button>
+                            </div>
+                        </div>
+                        <div id="wrap-trx"></div>
+                    </div>
+                </div>
+
+                <!-- TAB KEUANGAN -->
+                <div class="tab-content" id="tab-keuangan">
+                    <div class="stat-grid mb-20" id="fin-stats"></div>
+                    <div class="card" style="padding: 0; overflow: hidden;">
+                        <div class="card-header" style="padding: 16px;">
+                            <div class="card-title">💰 Nilai Aset per Kategori</div>
+                            <div style="display:flex;gap:8px">
+                                <button class="btn btn-success btn-sm" onclick="exportFinExcel()">Excel</button>
+                                <button class="btn btn-danger btn-sm" onclick="exportFinPDF()">PDF</button>
+                            </div>
+                        </div>
+                        <div id="wrap-fin"></div>
+                        <div style="padding: 16px; border-top: 1px solid #f0f0f0; background: #f9fafb;">
+                            <table style="width: 100%; font-size: 0.875rem;">
+                                <tbody id="tbl-fin-total" style="font-weight:700;"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="../assets/js/db.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/utils.js"></script>
+    <script src="../assets/js/notifications.js"></script>
+    <script src="../assets/js/topbar.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gridjs/dist/gridjs.umd.js"></script>
+    <script>
+        Auth.guard(['manager']);
+        const session = Auth.getSession();
+
+        // Setup User Info
+        document.getElementById('nav-user-name').textContent = session.name || session.username;
+        document.getElementById('nav-user-avatar').textContent = (session.name || session.username || 'M').charAt(0).toUpperCase();
+
+        function handleLogout(e) {
+            e.preventDefault();
+            Auth.logout();
+        }
+
+        initSidebar();
+        setActiveNav();
+        Notifications.init();
+
+        const barang = DB.getBarang().filter(x => x.status !== 'Dihapus');
+        const peminjaman = DB.getPeminjaman();
+        const stats = DB.getStats();
+        const totalValue = barang.reduce((s, b) => s + (b.harga || 0), 0);
+
+        let gridMasuk, gridInv, gridTrx, gridFin;
+
+        // ── SEARCH ──────────────────────────────────
+        const searchInput = document.getElementById('search-input');
+        if (searchInput) {
+            searchInput.addEventListener('input', function (e) {
+                const q = e.target.value.toLowerCase();
+                // Grid.js has its own search, but if we have static elements to filter:
+                const activeTab = document.querySelector('.tab-content.active');
+                if (!activeTab) return;
+                const rows = activeTab.querySelectorAll('tbody tr');
+                rows.forEach(row => {
+                    row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+                });
+            });
+        }
+
+        function switchTab(tab, btn) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('tab-' + tab).classList.add('active');
+
+            // clear search when switching
+            const searchInput = document.getElementById('search-input');
+            searchInput.value = '';
+            searchInput.dispatchEvent(new Event('input'));
+        }
+
+        // ── KOTAK MASUK ─────────────────────────────
+        const LAPORAN_KEY = 'sim_riwayat_laporan';
+
+        function getRiwayat() {
+            try { return JSON.parse(localStorage.getItem(LAPORAN_KEY)) || []; }
+            catch { return []; }
+        }
+
+        function loadKotakMasuk() {
+            const list = getRiwayat();
+            const wrapper = document.getElementById('wrap-masuk');
+            if (!wrapper) return;
+
+            const tableData = list.map((d, i) => [
+                i + 1,
+                d.dari,
+                d.sampai,
+                d.pengirim,
+                d.dikirimPada,
+                d.catatan || '—',
+                gridjs.html(`
+                    <button onclick="downloadInboxFile(${i})" 
+                            style="background:#016F35;color:white;border:none;padding:4px 16px;border-radius:4px;font-size:11px;cursor:pointer;font-weight:600;font-family:inherit;">
+                        ${d.tipe === 'excel' ? 'Excel' : 'PDF'}
+                    </button>
+                `)
+            ]);
+
+            if (gridMasuk) {
+                gridMasuk.updateConfig({ data: tableData }).forceRender();
+            } else {
+                wrapper.innerHTML = '';
+                gridMasuk = new gridjs.Grid({
+                    columns: ['No', 'Dari', 'Sampai', 'Pengirim', 'Dikirim Pada', 'Catatan Admin', 'File'],
+                    data: tableData,
+                    search: { placeholder: 'Cari kotak masuk...' },
+                    pagination: { limit: 10, summary: true },
+                    sort: true,
+                    language: {
+                        search: { placeholder: 'Cari kotak masuk...' },
+                        pagination: { previous: 'Sebelumnya', next: 'Berikutnya', showing: 'Menampilkan', results: () => 'data' },
+                        noRecordsFound: 'Belum ada laporan yang dikirim oleh Admin.'
+                    }
+                }).render(wrapper);
+            }
+        }
+
+        function downloadInboxFile(idx) {
+            const list = getRiwayat();
+            const r = list[idx];
+            if (!r) return;
+
+            const allPeminjaman = DB.getPeminjaman().filter(p => {
+                const tgl = new Date(p.createdAt || p.tanggalPinjam);
+                return tgl >= new Date(r.dari) && tgl <= new Date(r.sampai + 'T23:59:59');
+            });
+
+            const headers = ['Peminjam', 'Barang', 'Tgl Pinjam', 'Est. Kembali', 'Dikembalikan', 'Status'];
+            const rows = allPeminjaman.map(p => [
+                getUserName(p.userId), getBarangName(p.barangId),
+                formatDateShort(p.tanggalPinjam), formatDateShort(p.estimasiKembali),
+                p.returnedAt ? formatDateShort(p.returnedAt) : '—', p.status
+            ]);
+
+            const fileName = `Laporan_${r.dari}_sd_${r.sampai}`;
+
+            if (r.tipe === 'excel') {
+                const data = allPeminjaman.map(p => ({
+                    'Peminjam': getUserName(p.userId), 'Barang': getBarangName(p.barangId),
+                    'Tgl Pinjam': p.tanggalPinjam, 'Est. Kembali': p.estimasiKembali,
+                    'Dikembalikan': p.returnedAt || '—', 'Status': p.status
+                }));
+                exportToExcel(data, fileName, 'Laporan');
+            } else {
+                exportToPDF(`Laporan Peminjaman (${r.dari} s.d. ${r.sampai})`, headers, rows, fileName);
+            }
+        }
+
+        // ── INVENTARIS ──────────────────────────────
+        function loadInventaris() {
+            document.getElementById('inv-subtitle').textContent = `Per ${formatDate(new Date().toISOString())} — Total ${barang.length} aset`;
+
+            const boxIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>`;
+            const checkIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`;
+            const uploadIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>`;
+            const toolIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>`;
+
+            document.getElementById('inv-stats').className = 'stat-grid-4 mb-20';
+            document.getElementById('inv-stats').innerHTML = [
+                { icon: boxIcon, label: 'Total Aset', value: stats.totalAset },
+                { icon: checkIcon, label: 'Tersedia', value: stats.tersedia },
+                { icon: uploadIcon, label: 'Dipinjam', value: stats.dipinjam },
+                { icon: toolIcon, label: 'Rusak', value: stats.rusak }
+            ].map(s => `
+            <div class="stat-card-gradient">
+                <div>
+                    <div class="stat-num">${s.value}</div>
+                    <div class="stat-text">${s.label}</div>
+                </div>
+                <div class="stat-card-icon">${s.icon}</div>
+            </div>`).join('');
+
+            const tableData = barang.map(b => [
+                b.kodeAset,
+                b.nama,
+                b.kategori,
+                gridjs.html(kondisiBadge(b.kondisi)),
+                gridjs.html(statusBadge(b.status)),
+                b.currentHolder ? getUserName(b.currentHolder) : '—',
+                formatDateShort(b.tanggalBeli),
+                formatCurrency(b.harga)
+            ]);
+
+            if (gridInv) {
+                gridInv.updateConfig({ data: tableData }).forceRender();
+            } else {
+                const wrapInv = document.getElementById('wrap-inv');
+                wrapInv.innerHTML = '';
+                gridInv = new gridjs.Grid({
+                    columns: ['Kode Aset', 'Nama', 'Kategori', 'Kondisi', 'Status', 'Pemegang', 'Tgl Beli', 'Nilai'],
+                    data: tableData,
+                    search: { placeholder: 'Cari inventaris...' },
+                    pagination: { limit: 10, summary: true },
+                    sort: true,
+                    language: {
+                        search: { placeholder: 'Cari inventaris...' },
+                        pagination: { previous: 'Sebelumnya', next: 'Berikutnya', showing: 'Menampilkan', results: () => 'data' },
+                        noRecordsFound: 'Tidak ada data inventaris.'
+                    }
+                }).render(document.getElementById('wrap-inv'));
+            }
+        }
+
+        function exportInvExcel() {
+            exportToExcel(barang.map(b => ({
+                'Kode Aset': b.kodeAset, 'Nama': b.nama, 'Kategori': b.kategori, 'Merek': b.merek,
+                'Kondisi': b.kondisi, 'Status': b.status, 'Lokasi': b.lokasi,
+                'Pemegang': b.currentHolder ? getUserName(b.currentHolder) : '—',
+                'Tgl Beli': b.tanggalBeli, 'Harga': b.harga
+            })), 'Laporan_Inventaris_Manager', 'Inventaris');
+        }
+
+        function exportInvPDF() {
+            exportToPDF('Laporan Inventaris Aset IT',
+                ['Kode Aset', 'Nama', 'Kategori', 'Kondisi', 'Status', 'Pemegang', 'Nilai'],
+                barang.map(b => [b.kodeAset, b.nama, b.kategori, b.kondisi, b.status, b.currentHolder ? getUserName(b.currentHolder) : '—', formatCurrency(b.harga)]),
+                'Laporan_Inventaris_Manager'
+            );
+        }
+
+        // ── TRANSAKSI ───────────────────────────────
+        function loadTransaksi() {
+            const settled = peminjaman.filter(p => p.status === 'Dikembalikan').length;
+            const active = peminjaman.filter(p => p.status === 'Disetujui' && !p.returnedAt).length;
+            const terlambat = DB.getTerlambat().length;
+
+            const refreshIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>`;
+            const checkIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`;
+            const uploadIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>`;
+            const clockIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`;
+
+            document.getElementById('trx-stats').className = 'stat-grid-4 mb-20';
+            document.getElementById('trx-stats').innerHTML = [
+                { icon: refreshIcon, label: 'Total Transaksi', value: peminjaman.length },
+                { icon: checkIcon, label: 'Selesai', value: settled },
+                { icon: uploadIcon, label: 'Aktif', value: active },
+                { icon: clockIcon, label: 'Terlambat', value: terlambat }
+            ].map(s => `
+            <div class="stat-card-gradient">
+                <div>
+                    <div class="stat-num">${s.value}</div>
+                    <div class="stat-text">${s.label}</div>
+                </div>
+                <div class="stat-card-icon">${s.icon}</div>
+            </div>`).join('');
+            const sorted = [...peminjaman].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            const tableData = sorted.map((p, i) => {
+                const user = DB.getUserById(p.userId);
+                return [
+                    i + 1,
+                    user?.name || '—',
+                    user?.department || '—',
+                    getBarangName(p.barangId),
+                    formatDateShort(p.tanggalPinjam),
+                    formatDateShort(p.estimasiKembali),
+                    p.returnedAt ? formatDateShort(p.returnedAt) : '—',
+                    p.kondisiAkhir ? gridjs.html(kondisiBadge(p.kondisiAkhir)) : '—',
+                    gridjs.html(statusBadge(p.status))
+                ];
+            });
+
+            if (gridTrx) {
+                gridTrx.updateConfig({ data: tableData }).forceRender();
+            } else {
+                const wrapTrx = document.getElementById('wrap-trx');
+                wrapTrx.innerHTML = '';
+                gridTrx = new gridjs.Grid({
+                    columns: ['#', 'Peminjam', 'Departemen', 'Barang', 'Tgl Pinjam', 'Est. Kembali', 'Dikembalikan', 'Kondisi Akhir', 'Status'],
+                    data: tableData,
+                    search: { placeholder: 'Cari transaksi...' },
+                    pagination: { limit: 10, summary: true },
+                    sort: true,
+                    language: {
+                        search: { placeholder: 'Cari transaksi...' },
+                        pagination: { previous: 'Sebelumnya', next: 'Berikutnya', showing: 'Menampilkan', results: () => 'data' },
+                        noRecordsFound: 'Tidak ada data transaksi.'
+                    }
+                }).render(document.getElementById('wrap-trx'));
+            }
+        }
+
+        function exportTrxExcel() {
+            exportToExcel(peminjaman.map(p => {
+                const user = DB.getUserById(p.userId);
+                return {
+                    'Peminjam': user?.name || '—', 'Departemen': user?.department || '—',
+                    'Barang': getBarangName(p.barangId), 'Keperluan': p.keperluan,
+                    'Tgl Pinjam': p.tanggalPinjam, 'Est. Kembali': p.estimasiKembali,
+                    'Dikembalikan': p.returnedAt || '—', 'Kondisi Akhir': p.kondisiAkhir || '—', 'Status': p.status
+                };
+            }), 'Laporan_Transaksi_Manager', 'Transaksi');
+        }
+
+        function exportTrxPDF() {
+            const sorted = [...peminjaman].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            exportToPDF('Laporan Transaksi Peminjaman',
+                ['Peminjam', 'Barang', 'Tgl Pinjam', 'Est. Kembali', 'Dikembalikan', 'Status'],
+                sorted.map(p => [getUserName(p.userId), getBarangName(p.barangId), formatDateShort(p.tanggalPinjam), formatDateShort(p.estimasiKembali), p.returnedAt ? formatDateShort(p.returnedAt) : '—', p.status]),
+                'Laporan_Transaksi_Manager'
+            );
+        }
+
+        // ── KEUANGAN ────────────────────────────────
+        function loadKeuangan() {
+            const dollarIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>`;
+            const boxIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>`;
+            const barChartIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>`;
+
+            document.getElementById('fin-stats').className = 'stat-grid-3 mb-20';
+            document.getElementById('fin-stats').innerHTML = [
+                { icon: dollarIcon, label: 'Total Nilai Aset', value: formatCurrency(totalValue) },
+                { icon: boxIcon, label: 'Unit Aset', value: barang.length },
+                { icon: barChartIcon, label: 'Rata-rata Nilai/Unit', value: formatCurrency(barang.length > 0 ? Math.round(totalValue / barang.length) : 0) }
+            ].map(s => `
+            <div class="stat-card-gradient">
+                <div>
+                    <div class="stat-num" style="font-size: ${String(s.value).length > 8 ? '1.5rem' : '2.2rem'};">${s.value}</div>
+                    <div class="stat-text">${s.label}</div>
+                </div>
+                <div class="stat-card-icon">${s.icon}</div>
+            </div>`).join('');
+
+            const katData = {};
+            barang.forEach(b => {
+                if (!katData[b.kategori]) katData[b.kategori] = { total: 0, tersedia: 0, dipinjam: 0, rusak: 0, nilai: 0 };
+                katData[b.kategori].total++;
+                if (b.status === 'Tersedia') katData[b.kategori].tersedia++;
+                else if (b.status === 'Dipinjam') katData[b.kategori].dipinjam++;
+                else if (b.status === 'Rusak') katData[b.kategori].rusak++;
+                katData[b.kategori].nilai += (b.harga || 0);
+            });
+
+            document.getElementById('tbl-fin-total').innerHTML = `
+      <td>Total</td><td class="text-center">${barang.length}</td>
+      <td class="text-center">${stats.tersedia}</td><td class="text-center">${stats.dipinjam}</td><td class="text-center">${stats.rusak}</td>
+      <td>—</td><td>${formatCurrency(totalValue)}</td><td>100%</td>
+    `;
+
+            const tableData = Object.entries(katData)
+                .sort((a, b) => b[1].nilai - a[1].nilai)
+                .map(([kat, d]) => [
+                    kat,
+                    d.total,
+                    d.tersedia,
+                    d.dipinjam,
+                    d.rusak,
+                    formatCurrency(Math.round(d.nilai / d.total)),
+                    formatCurrency(d.nilai),
+                    ((d.nilai / totalValue) * 100).toFixed(1) + '%'
+                ]);
+
+            if (gridFin) {
+                gridFin.updateConfig({ data: tableData }).forceRender();
+            } else {
+                const wrapFin = document.getElementById('wrap-fin');
+                wrapFin.innerHTML = '';
+                gridFin = new gridjs.Grid({
+                    columns: ['Kategori', 'Jml Aset', 'Tersedia', 'Dipinjam', 'Rusak', 'Avg Nilai', 'Total Nilai', '% dari Total'],
+                    data: tableData,
+                    search: { placeholder: 'Cari kategori...' },
+                    pagination: { limit: 10, summary: true },
+                    sort: true,
+                    language: {
+                        search: { placeholder: 'Cari kategori...' },
+                        pagination: { previous: 'Sebelumnya', next: 'Berikutnya', showing: 'Menampilkan', results: () => 'data' },
+                        noRecordsFound: 'Tidak ada data keuangan.'
+                    }
+                }).render(document.getElementById('wrap-fin'));
+            }
+        }
+
+        function exportFinExcel() {
+            const katData = {};
+            barang.forEach(b => {
+                if (!katData[b.kategori]) katData[b.kategori] = { total: 0, tersedia: 0, dipinjam: 0, rusak: 0, nilai: 0 };
+                katData[b.kategori].total++;
+                if (b.status === 'Tersedia') katData[b.kategori].tersedia++;
+                else if (b.status === 'Dipinjam') katData[b.kategori].dipinjam++;
+                else if (b.status === 'Rusak') katData[b.kategori].rusak++;
+                katData[b.kategori].nilai += (b.harga || 0);
+            });
+            exportToExcel(Object.entries(katData).map(([kat, d]) => ({
+                'Kategori': kat, 'Jumlah Aset': d.total, 'Tersedia': d.tersedia, 'Dipinjam': d.dipinjam, 'Rusak': d.rusak,
+                'Avg Nilai': Math.round(d.nilai / d.total), 'Total Nilai': d.nilai, '% dari Total': ((d.nilai / totalValue) * 100).toFixed(1) + '%'
+            })), 'Laporan_Keuangan_Aset_Manager', 'Keuangan');
+        }
+
+        function exportFinPDF() {
+            const katData = {};
+            barang.forEach(b => {
+                if (!katData[b.kategori]) katData[b.kategori] = { total: 0, nilai: 0 };
+                katData[b.kategori].total++;
+                katData[b.kategori].nilai += (b.harga || 0);
+            });
+            exportToPDF('Laporan Keuangan Aset IT',
+                ['Kategori', 'Jumlah Aset', 'Total Nilai', '% dari Total'],
+                Object.entries(katData).map(([kat, d]) => [kat, d.total, formatCurrency(d.nilai), ((d.nilai / totalValue) * 100).toFixed(1) + '%']),
+                'Laporan_Keuangan_Aset_Manager'
+            );
+        }
+
+        loadKotakMasuk();
+        loadInventaris();
+        loadTransaksi();
+        loadKeuangan();
+    </script>
+</body>
+
+</html>

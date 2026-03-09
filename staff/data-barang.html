@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Katalog Barang — SIM Inventaris</title>
+    <link rel="stylesheet" href="../assets/css/main.css" />
+    <style>
+        /* Pagination Styles */
+        .pagination-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            background: white;
+            border-radius: var(--radius-md);
+            border: 1px solid #e2e8f0;
+            margin-top: 24px;
+        }
+
+        .pagination-info {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        .pagination-info span {
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .page-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 32px;
+            height: 32px;
+            padding: 0 6px;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            color: #64748b;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .page-btn:hover:not(:disabled) {
+            background: #f8fafc;
+            color: #016f35;
+            border-color: #cbd5e1;
+        }
+
+        .page-btn.active {
+            background: #016f35;
+            color: white;
+            border-color: #016f35;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: #f8fafc;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-layout">
+        <!-- SIDEBAR STAFF -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-user" style="padding-top: 24px;">
+                <div class="user-avatar" id="nav-user-avatar">S</div>
+                <div class="user-info">
+                    <div class="name" id="nav-user-name">Staff</div>
+                    <div class="role-badge">Online</div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-link"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg"
+                            width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                            <polyline points="9 22 9 12 15 12 15 22" />
+                        </svg></span> Home</a>
+                <a href="data-barang.html" class="nav-link active"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" />
+                            <line x1="3" y1="9" x2="21" y2="9" />
+                            <line x1="9" y1="21" x2="9" y2="9" />
+                        </svg></span> Data Barang</a>
+                <a href="riwayat.html" class="nav-link"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg"
+                            width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10" />
+                            <polyline points="12 6 12 12 8 14" />
+                            <path d="M3.05 12A9 9 0 0 1 12 3v-1" />
+                            <path d="M3 8l1 4 3-2" />
+                        </svg></span> Riwayat Peminjaman</a>
+                <a href="../profile.html" class="nav-link"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                        </svg></span> Profile</a>
+                <a href="#" class="nav-link" onclick="handleLogout(event)"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                            <polyline points="16 17 21 12 16 7" />
+                            <line x1="21" y1="12" x2="9" y2="12" />
+                        </svg></span> Sign Out</a>
+            </nav>
+        </aside>
+
+        <div class="main-content">
+            <header class="topbar">
+                <div class="topbar-left" style="display:flex;align-items:center;gap:12px;">
+                    <button id="sidebar-toggler">☰</button>
+                    <div class="search-wrapper">
+                        <div class="topbar-search">
+                            <input type="text" placeholder="Cari Barang" class="global-search-input" id="search-input"
+                                oninput="applyFilter()" autocomplete="off" />
+                            <span class="search-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <circle cx="11" cy="11" r="8" />
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                                </svg>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="topbar-right" style="display:flex;align-items:center;gap:16px;">
+                    <span class="topbar-time" id="topbar-time"></span>
+                    <div id="topbar-notif-slot"></div>
+                </div>
+            </header>
+
+            <main class="page-content">
+                <!-- Page Header & Filter -->
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 24px;">
+                    <div>
+                        <h2 style="font-size: 1.5rem; font-weight: 700; color: #1e293b; margin: 0;">Katalog Peralatan IT
+                        </h2>
+                        <p style="color: #64748b; font-size: 0.875rem; margin-top: 4px;">Pilih dan ajukan peminjaman
+                            barang sesuai kebutuhan.</p>
+                    </div>
+
+                    <div
+                        style="display:flex; align-items:center; gap: 12px; background: white; padding: 6px 6px 6px 16px; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
+                        <span style="font-size: 0.875rem; color: #64748b; font-weight: 500;">Filter Kategori:</span>
+                        <select class="filter-select" id="filter-kategori" onchange="applyFilter()"
+                            style="margin: 0; min-width: 160px; border: none; background: #f8fafc; border-radius: 8px;">
+                            <option value="">Semua Kategori</option>
+                            <option>Laptop</option>
+                            <option>Monitor</option>
+                            <option>Kabel</option>
+                            <option>Proyektor</option>
+                            <option>Mouse</option>
+                            <option>Keyboard</option>
+                            <option>Storage</option>
+                            <option>Aksesoris</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Info banner -->
+                <div
+                    style="background:var(--primary-light);border:1px solid rgba(67,97,238,.2);border-radius:var(--radius-md);padding:14px 18px;margin-bottom:20px;font-size:.875rem;color:var(--primary);display:flex;align-items:center;gap:10px">
+                    <span style="font-size:20px">ℹ️</span>
+                    Hanya barang dengan status <strong>Tersedia</strong> yang bisa dipinjam. Pengajuan akan diproses
+                    oleh Admin IT.
+                </div>
+
+                <!-- Items Grid -->
+                <div class="item-grid" id="item-grid"></div>
+
+                <div class="pagination-container" id="pagination-container" style="display:none;">
+                    <!-- Pagination will be rendered here -->
+                </div>
+
+                <div id="empty-state" style="display:none" class="empty-state">
+                    <div class="empty-icon">📦</div>
+                    <h3>Tidak ada barang tersedia</h3>
+                    <p>Tidak ada barang yang sesuai pencarian atau semua barang sedang dipinjam.</p>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL AJUKAN PINJAM -->
+    <div class="modal" id="modal-pinjam">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 class="modal-title">📤 Ajukan Peminjaman</h3>
+                <button class="modal-close" onclick="closeModal('modal-pinjam')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div id="pinjam-barang-info"
+                    style="background:var(--bg);border-radius:var(--radius-sm);padding:14px;margin-bottom:20px;border:1px solid var(--border)">
+                </div>
+                <form id="form-pinjam" onsubmit="submitPinjam(event)">
+                    <input type="hidden" id="pinjam-barang-id" />
+                    <div class="form-row mb-16">
+                        <div>
+                            <label class="form-label">Tanggal Pinjam <span class="required">*</span></label>
+                            <input type="date" class="form-control" id="tgl-pinjam" required />
+                        </div>
+                        <div>
+                            <label class="form-label">Estimasi Kembali <span class="required">*</span></label>
+                            <input type="date" class="form-control" id="tgl-kembali" required />
+                        </div>
+                    </div>
+                    <div class="mb-16">
+                        <label class="form-label">Keperluan / Alasan <span class="required">*</span></label>
+                        <textarea class="form-control" id="keperluan" rows="3"
+                            placeholder="Jelaskan keperluan peminjaman secara singkat..." required></textarea>
+                    </div>
+                    <div
+                        style="background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.2);border-radius:8px;padding:12px;font-size:.8125rem;color:#92400e;">
+                        ⏳ Pengajuan Anda akan direview oleh Admin IT. Anda akan mendapat notifikasi status di halaman
+                        <strong>Status Peminjaman</strong>.
+                    </div>
+                    <div class="modal-footer" style="padding:0;margin-top:20px;border:none">
+                        <button type="button" class="btn btn-ghost" onclick="closeModal('modal-pinjam')">Batal</button>
+                        <button type="submit" class="btn btn-primary">📤 Kirim Pengajuan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="../assets/js/db.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/utils.js"></script>
+    <script src="../assets/js/notifications.js"></script>
+    <script src="../assets/js/topbar.js"></script>
+    <script>
+        Auth.guard(['staff']);
+        const session = Auth.getSession();
+        document.getElementById('nav-user-name').textContent = session.name || session.username;
+        document.getElementById('nav-user-avatar').textContent = (session.name || session.username || 'S').charAt(0).toUpperCase();
+
+        Notifications.init();
+        initSidebar();
+        setActiveNav();
+
+        function handleLogout(e) {
+            e.preventDefault();
+            Auth.logout();
+        }
+
+        const KATEGORI_EMOJI = {
+            Laptop: '💻', Monitor: '🖥️', Kabel: '🔌', Proyektor: '📽️',
+            Mouse: '🖱️', Keyboard: '⌨️', Storage: '💾', Aksesoris: '🔧', Lainnya: '📦'
+        };
+
+        let allBarang = [];
+        let filteredBarang = [];
+        let currentPage = 1;
+        const itemsPerPage = 8; // 8 items per page looks good for grid
+
+        function loadCatalog() {
+            // Only show available items
+            allBarang = DB.getBarang().filter(x => x.status === 'Tersedia');
+
+            const params = new URLSearchParams(window.location.search);
+            const q = params.get('q');
+            if (q) document.getElementById('search-input').value = decodeURIComponent(q);
+
+            applyFilter();
+
+            const pinjamId = params.get('pinjam');
+            if (pinjamId) {
+                setTimeout(() => openPinjam(pinjamId), 100);
+            }
+        }
+
+        function applyFilter() {
+            const q = document.getElementById('search-input').value.toLowerCase();
+            const kat = document.getElementById('filter-kategori').value;
+            filteredBarang = allBarang.filter(b =>
+                (!q || [b.nama, b.merek, b.spesifikasi, b.kodeAset].join(' ').toLowerCase().includes(q)) &&
+                (!kat || b.kategori === kat)
+            );
+            currentPage = 1;
+            renderGrid(filteredBarang);
+        }
+
+        function renderGrid(list) {
+            const grid = document.getElementById('item-grid');
+            const empty = document.getElementById('empty-state');
+            const pagContainer = document.getElementById('pagination-container');
+
+            const totalItems = list.length;
+            const totalPages = Math.ceil(totalItems / itemsPerPage) || 1;
+
+            if (currentPage > totalPages) currentPage = totalPages;
+            if (currentPage < 1) currentPage = 1;
+
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = Math.min(startIndex + itemsPerPage, totalItems);
+            const currentList = list.slice(startIndex, endIndex);
+
+            if (totalItems === 0) {
+                grid.innerHTML = '';
+                pagContainer.style.display = 'none';
+                empty.style.display = 'block';
+                return;
+            }
+            empty.style.display = 'none';
+            pagContainer.style.display = 'flex';
+
+            grid.innerHTML = currentList.map(b => {
+                const isAvailable = b.status === 'Tersedia';
+                const stockTagClass = isAvailable ? 'item-stock-tag' : 'item-stock-tag unavailable';
+
+                return `
+      <div class="item-card">
+        <div class="item-img">
+          ${b.foto ? `<img src="${b.foto}" alt="${b.nama}" />` : `<span style="font-size:72px">${KATEGORI_EMOJI[b.kategori] || '📦'}</span>`}
+          <span class="item-category-tag">${b.kategori}</span>
+          <span class="${stockTagClass}">${b.status}</span>
+        </div>
+        <div class="item-body">
+          <div class="item-code">${b.kodeAset}</div>
+          <div class="item-name">${b.nama}</div>
+          <div class="item-specs">${b.spesifikasi || 'Spesifikasi tidak tersedia'}</div>
+        </div>
+        <div class="item-footer">
+          <div class="item-location">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            ${b.lokasi || 'Gudang'}
+          </div>
+          <button class="btn-pinjam" ${!isAvailable ? 'disabled' : ''} onclick="openPinjam('${b.id}')">
+             Piinjam
+          </button>
+        </div>
+      </div>
+    `}).join('');
+
+            renderPagination(startIndex + 1, endIndex, totalItems, totalPages);
+        }
+
+        function renderPagination(start, end, total, totalPages) {
+            const container = document.getElementById('pagination-container');
+            if (!container) return;
+
+            let pagesHtml = '';
+            for (let p = 1; p <= totalPages; p++) {
+                if (p === 1 || p === totalPages || (p >= currentPage - 1 && p <= currentPage + 1)) {
+                    pagesHtml += `<button class="page-btn ${p === currentPage ? 'active' : ''}" onclick="goToPage(${p})">${p}</button>`;
+                } else if (p === currentPage - 2 || p === currentPage + 2) {
+                    pagesHtml += `<span style="color:#94a3b8;margin:0 4px">...</span>`;
+                }
+            }
+
+            container.innerHTML = `
+                <div class="pagination-info">Menampilkan <span>${start}-${end}</span> dari <span>${total}</span> data</div>
+                <div class="pagination-controls">
+                    <button class="page-btn" onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>Prev</button>
+                    ${pagesHtml}
+                    <button class="page-btn" onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>Next</button>
+                </div>
+            `;
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            renderGrid(filteredBarang);
+        }
+
+        function openPinjam(id) {
+            const b = DB.getBarangById(id);
+            if (!b) return;
+
+            // Check if user already has a pending/active loan for this item
+            const session = Auth.getSession();
+            const existing = DB.getPeminjamanByUser(session.id).find(p =>
+                p.barangId === id && (p.status === 'Pending' || p.status === 'Disetujui') && !p.returnedAt
+            );
+            if (existing) {
+                showToast('Anda sudah memiliki pengajuan/peminjaman aktif untuk barang ini!', 'warning');
+                return;
+            }
+
+            document.getElementById('pinjam-barang-id').value = id;
+            document.getElementById('pinjam-barang-info').innerHTML = `
+      <div style="display:flex;align-items:center;gap:12px">
+        <span style="font-size:36px">${KATEGORI_EMOJI[b.kategori] || '📦'}</span>
+        <div>
+          <div style="font-weight:700;font-size:1rem">${b.nama}</div>
+          <div style="font-size:.8125rem;color:var(--text-muted)">${b.kodeAset} · ${b.merek || ''}</div>
+          <div style="font-size:.8125rem;margin-top:4px">${b.spesifikasi || ''}</div>
+        </div>
+      </div>
+    `;
+
+            // Set min dates
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('tgl-pinjam').min = today;
+            document.getElementById('tgl-pinjam').value = today;
+            document.getElementById('tgl-kembali').min = today;
+            document.getElementById('keperluan').value = '';
+            openModal('modal-pinjam');
+        }
+
+        function submitPinjam(e) {
+            e.preventDefault();
+            const session = Auth.getSession();
+            const barangId = document.getElementById('pinjam-barang-id').value;
+            const tglPinjam = document.getElementById('tgl-pinjam').value;
+            const tglKembali = document.getElementById('tgl-kembali').value;
+            const keperluan = document.getElementById('keperluan').value.trim();
+
+            if (new Date(tglKembali) <= new Date(tglPinjam)) {
+                showToast('Tanggal estimasi kembali harus setelah tanggal pinjam!', 'error');
+                return;
+            }
+
+            DB.addPeminjaman({
+                userId: session.id,
+                barangId,
+                tanggalPinjam: tglPinjam,
+                estimasiKembali: tglKembali,
+                keperluan
+            });
+
+            closeModal('modal-pinjam');
+            showToast('Pengajuan peminjaman berhasil dikirim! Menunggu persetujuan Admin IT.', 'success');
+        }
+
+        // Set min date for kembali based on pinjam
+        document.getElementById('tgl-pinjam').addEventListener('change', function () {
+            document.getElementById('tgl-kembali').min = this.value;
+            if (document.getElementById('tgl-kembali').value < this.value) {
+                document.getElementById('tgl-kembali').value = this.value;
+            }
+        });
+
+        loadCatalog();
+        initGlobalSearch();
+    </script>
+</body>
+
+</html>

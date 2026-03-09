@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Home Staff — SIM Inventaris</title>
+    <link rel="stylesheet" href="../assets/css/main.css" />
+    <style>
+        /* ── Page header ── */
+        .page-header {
+            margin-bottom: 8px;
+        }
+
+        .page-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1a1f36;
+        }
+
+        .page-header p {
+            font-size: .875rem;
+            color: rgba(0, 0, 0, 0.5);
+            margin-top: 2px;
+        }
+
+        /* ── Stat cards (gradient green) ── */
+        .grid-3-equal {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card-gradient {
+            background: linear-gradient(180deg, #016F35 0%, #02D566 100%);
+            border-radius: 10px;
+            padding: 28px 32px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            transition: transform .2s ease;
+        }
+
+        .stat-card-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(1, 111, 53, 0.3);
+        }
+
+        .stat-num {
+            font-size: 3rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .stat-text {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .stat-card-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0.85;
+        }
+
+        .stat-card-icon svg {
+            width: 90px;
+            height: 90px;
+            color: white;
+            opacity: 0.35;
+        }
+
+        /* ── Section title ── */
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #000;
+            margin-bottom: 12px;
+        }
+
+        /* ── Welcome Banner ── */
+        .welcome-banner {
+            background: linear-gradient(135deg, #016F35 0%, #02A04D 100%);
+            border-radius: 12px;
+            padding: 32px 40px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(1, 111, 53, 0.2);
+            margin-bottom: 24px;
+        }
+
+        .welcome-content {
+            position: relative;
+            z-index: 2;
+            max-width: 600px;
+        }
+
+        .welcome-content h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .welcome-content p {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .btn-welcome {
+            background: white;
+            color: #016F35;
+            font-weight: 700;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-welcome:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+            color: #02A04D;
+        }
+
+        .welcome-illustration {
+            display: flex;
+            gap: 20px;
+            position: relative;
+            z-index: 2;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .welcome-icon-wrap {
+            width: 70px;
+            height: 70px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(4px);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .welcome-icon-wrap:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-5px) rotate(5deg);
+        }
+
+        .welcome-icon-wrap svg {
+            width: 36px;
+            height: 36px;
+            opacity: 0.95;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+
+            100% {
+                transform: translateY(0px);
+            }
+        }
+
+        .welcome-banner::after {
+            content: '';
+            position: absolute;
+            right: -50px;
+            top: -100px;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+        }
+
+        .welcome-banner::before {
+            content: '';
+            position: absolute;
+            right: 150px;
+            bottom: -80px;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 50%;
+        }
+
+        /* ── Tempo cards grid ── */
+        .borrowing-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        /* ── Tempo card ── */
+        .tempo-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tempo-img-block {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px 16px 0;
+        }
+
+        .tempo-img-thumb {
+            width: 64px;
+            height: 64px;
+            background: #f1f5f9;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #64748b;
+        }
+
+        .tempo-body {
+            padding: 12px 16px 16px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tempo-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1a1f36;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .tempo-divider {
+            border: none;
+            border-top: 1px solid #e2e8f0;
+            margin: 8px 0;
+        }
+
+        .tempo-row-header {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0 2px;
+        }
+
+        .tempo-row-header span {
+            font-size: .75rem;
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .tempo-row-data {
+            display: flex;
+            justify-content: space-between;
+            padding: 2px 0 6px;
+            align-items: center;
+        }
+
+        .tempo-row-data span {
+            font-size: .875rem;
+            color: #1e293b;
+            font-weight: 500;
+        }
+
+        .tempo-sisa {
+            font-size: .8125rem;
+            color: #475569;
+            margin-top: 6px;
+        }
+
+        .tempo-kembali {
+            font-size: .8125rem;
+            color: #475569;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        .btn-kembali {
+            width: 100%;
+            margin-top: auto;
+            padding: 10px;
+            border-radius: 6px;
+            background: #016F35;
+            color: white;
+            border: none;
+            font-weight: 600;
+            font-size: .875rem;
+            cursor: pointer;
+            transition: background .2s;
+        }
+
+        .btn-kembali:hover {
+            background: #015a2b;
+        }
+
+        .btn-kembali:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+        }
+
+        .mb-24 {
+            margin-bottom: 24px;
+        }
+
+        .mb-16 {
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-user" style="padding-top: 24px;">
+                <div class="user-avatar" id="nav-user-avatar">S</div>
+                <div class="user-info">
+                    <div class="name" id="nav-user-name">Staff</div>
+                    <div class="role-badge">Online</div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-link active"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                            <polyline points="9 22 9 12 15 12 15 22" />
+                        </svg></span> Home</a>
+                <a href="data-barang.html" class="nav-link"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" />
+                            <line x1="3" y1="9" x2="21" y2="9" />
+                            <line x1="9" y1="21" x2="9" y2="9" />
+                        </svg></span> Data Barang</a>
+                <a href="riwayat.html" class="nav-link"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg"
+                            width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10" />
+                            <polyline points="12 6 12 12 8 14" />
+                            <path d="M3.05 12A9 9 0 0 1 12 3v-1" />
+                            <path d="M3 8l1 4 3-2" />
+                        </svg></span> Riwayat Peminjaman</a>
+                <a href="../profile.html" class="nav-link"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                        </svg></span> Profile</a>
+                <a href="#" class="nav-link" onclick="handleLogout(event)"><span class="nav-icon"><svg
+                            xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                            <polyline points="16 17 21 12 16 7" />
+                            <line x1="21" y1="12" x2="9" y2="12" />
+                        </svg></span> Sign Out</a>
+            </nav>
+        </aside>
+
+        <!-- MAIN -->
+        <div class="main-content">
+            <header class="topbar">
+                <div class="topbar-left" style="display:flex;align-items:center;gap:12px;">
+                    <button id="sidebar-toggler">☰</button>
+                    <div class="search-wrapper">
+                        <div class="topbar-search">
+                            <input type="text" placeholder="Cari Barang" class="global-search-input"
+                                autocomplete="off" />
+                            <span class="search-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <circle cx="11" cy="11" r="8" />
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                                </svg>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="topbar-right" style="display:flex;align-items:center;gap:16px;">
+                    <span class="topbar-time" id="topbar-time"></span>
+                    <div id="topbar-notif-slot"></div>
+                </div>
+            </header>
+
+            <main class="page-content">
+                <!-- Welcome Banner -->
+                <div class="welcome-banner">
+                    <div class="welcome-content">
+                        <h1 id="greeting">Halo, Staff 👋</h1>
+                        <p>Mari mulai hari dengan produktif! Di sini kamu bisa memantau status persetujuan, melihat
+                            riwayat lengkap, serta menemukan dan mengajukan peminjaman barang IT yang kamu butuhkan.</p>
+                        <div style="margin-top: 20px;">
+                            <a href="data-barang.html" class="btn-welcome">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                </svg>
+                                Pinjam Barang Baru
+                            </a>
+                        </div>
+                    </div>
+                    <div class="welcome-illustration">
+                        <div class="welcome-icon-wrap">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path
+                                    d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
+                                </path>
+                                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                            </svg>
+                        </div>
+                        <div class="welcome-icon-wrap">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12 6 12 12 16 14"></polyline>
+                            </svg>
+                        </div>
+                        <div class="welcome-icon-wrap">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="grid-3-equal" id="stat-grid"></div>
+
+                <!-- Active Loans -->
+                <div class="section-title">Barang yang Sedang Dipinjam</div>
+                <div class="borrowing-cards-grid" id="loans-grid"></div>
+            </main>
+        </div>
+    </div>
+
+    <!-- DB & Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../assets/js/db.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/utils.js"></script>
+    <script src="../assets/js/notifications.js"></script>
+    <script src="../assets/js/topbar.js"></script>
+    <script>
+        Auth.guard(['staff']);
+        const session = Auth.getSession();
+
+        // Setup User Info
+        document.getElementById('nav-user-name').textContent = session.name || session.username;
+        document.getElementById('nav-user-avatar').textContent = (session.name || session.username || 'S').charAt(0).toUpperCase();
+        document.getElementById('greeting').textContent = 'Halo, ' + (session.name || session.username).split(' ')[0] + ' 👋';
+
+        Notifications.init();
+        initGlobalSearch();
+
+        function handleLogout(e) {
+            e.preventDefault();
+            Auth.logout();
+        }
+
+        function renderStats() {
+            const myPinjam = DB.getPeminjamanByUser(session.id);
+            const active = myPinjam.filter(p => p.status === 'Disetujui' && !p.returnedAt).length;
+            const pending = myPinjam.filter(p => p.status === 'Pending').length;
+            const dikembalikan = myPinjam.filter(p => p.status === 'Dikembalikan').length;
+
+            const boxIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>`;
+            const clockIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`;
+            const checkIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`;
+
+            document.getElementById('stat-grid').innerHTML = [
+                { icon: boxIcon, label: 'Sedang Dipinjam', value: active },
+                { icon: clockIcon, label: 'Menunggu Approval', value: pending },
+                { icon: checkIcon, label: 'Sudah Dikembalikan', value: dikembalikan },
+            ].map(s => `
+            <div class="stat-card-gradient">
+                <div>
+                    <div class="stat-num">${s.value}</div>
+                    <div class="stat-text">${s.label}</div>
+                </div>
+                <div class="stat-card-icon">${s.icon}</div>
+            </div>`).join('');
+        }
+
+        function renderLoans() {
+            const myPinjam = DB.getPeminjamanByUser(session.id)
+                .filter(p => !p.returnedAt && (p.status === 'Disetujui' || p.status === 'Pending'))
+                .sort((a, b) => new Date(a.estimasiKembali) - new Date(b.estimasiKembali));
+
+            const grid = document.getElementById('loans-grid');
+            if (myPinjam.length === 0) {
+                grid.innerHTML = '<div style="color:var(--text-muted);padding:16px">Tidak ada barang yang sedang/menunggu dipinjam 🎉</div>';
+                return;
+            }
+
+            const pad = n => String(n).padStart(2, '0');
+            const fmtDateTime = iso => {
+                if (!iso) return '—';
+                const d = new Date(iso);
+                return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+            };
+
+            grid.innerHTML = myPinjam.map(p => {
+                const b = DB.getBarangById(p.barangId) || {};
+                const initial = (b.nama || '?').charAt(0).toUpperCase();
+                const tglPinjam = formatDateShort(p.tanggalPinjam || p.createdAt);
+
+                let sisaStr = 'Menunggu Approval';
+                let alertColor = '#475569';
+                if (p.status === 'Disetujui') {
+                    const days = Math.ceil((new Date(p.estimasiKembali) - new Date()) / 86400000);
+                    if (days < 0) { sisaStr = `Terlambat ${Math.abs(days)} hari`; alertColor = '#ef4444'; }
+                    else if (days === 0) { sisaStr = 'Jatuh tempo hari ini'; alertColor = '#f59e0b'; }
+                    else { sisaStr = `Sisa waktu: ${days} hari`; }
+                }
+
+                const isPending = p.status === 'Pending';
+                const isStaffReturned = p.staffReturned && !p.returnedAt && p.status === 'Disetujui';
+                const statusHtml = isPending ? '<span style="color:#f59e0b;font-weight:600">Pending</span>' : '<span style="color:#02A04D;font-weight:600">Disetujui</span>';
+
+                return `
+                <div class="tempo-card">
+                    <div class="tempo-img-block">
+                        <div class="tempo-img-thumb">${initial}</div>
+                    </div>
+                    <div class="tempo-body">
+                        <div class="tempo-name">${b.nama || 'Barang Tidak Ditemukan'}</div>
+                        <div style="text-align:center;font-size:12px;color:#94a3b8;margin-bottom:8px">Kondisi: ${b.status || '-'}</div>
+                        <hr class="tempo-divider">
+                        <div class="tempo-row-header">
+                            <span>Tanggal Pinjam</span>
+                            <span>Status</span>
+                        </div>
+                        <div class="tempo-row-data">
+                            <span>${tglPinjam}</span>
+                            ${statusHtml}
+                        </div>
+                        <hr class="tempo-divider">
+                        <div class="tempo-sisa" style="color:${alertColor}; font-weight: 600;">${sisaStr}</div>
+                        <div class="tempo-kembali">Batas: ${fmtDateTime(p.estimasiKembali)}</div>
+                        
+                        <div style="margin-top: 16px;">
+                            <button class="btn-kembali" ${isPending || isStaffReturned ? 'disabled' : ''} onclick="kembalikan('${p.id}')">
+                                ${isPending ? 'Menunggu Approval' : (isStaffReturned ? 'Menunggu Konfirmasi Admin' : 'Konfirmasi Pengembalian')}
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.kembalikan = function (pinjamId) {
+            Swal.fire({
+                title: 'Konfirmasi Pengembalian',
+                text: "Apakah Anda yakin ingin mengembalikan barang ini? (Barang akan diverifikasi oleh Admin)",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#016F35',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Ya, Kembalikan',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    DB.returnReqPeminjaman(pinjamId);
+                    Swal.fire(
+                        'Berhasil!',
+                        'Barang berhasil dikembalikan untuk direview Admin.',
+                        'success'
+                    );
+                    renderStats();
+                    renderLoans();
+                }
+            });
+        };
+
+        renderStats();
+        renderLoans();
+    </script>
+</body>
+
+</html>
